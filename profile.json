@@ -49,7 +49,7 @@
       {
         "icon": "ms-work",
         "label": "Taking freelance work: Mini Apps, bots, websites and automation",
-        "live": "OPEN"
+        "live": "Open"
       },
       {
         "icon": "ms-deployed_code",
@@ -57,135 +57,13 @@
       },
       {
         "icon": "ms-code",
-        "label": "Python and TypeScript most days, Rust and C for systems work"
+        "label": "Building Bivo, an IDE in Rust, and Lanito, a messenger that works offline"
       },
       {
         "icon": "si-fedora",
         "label": "Daily driver: Fedora Linux"
       }
     ]
-  },
-  "sections": {
-    "shipped": {
-      "index": "01",
-      "title": "Shipped",
-      "note": "All live in Telegram. Client and commercial code stays private, so the cards open the products."
-    },
-    "building": {
-      "index": "02",
-      "title": "Building",
-      "note": "My own products and open source."
-    }
-  },
-  "featured": {
-    "id": "voice",
-    "eyebrow": "Telegram Mini App",
-    "title": "Anonymous voice chat",
-    "text": "Random matching by voice or text, voice rooms over WebRTC with noise suppression, voice games, friends and daily streaks.",
-    "facts": [
-      {
-        "value": "8",
-        "label": "people in one voice room"
-      },
-      {
-        "value": "5",
-        "label": "voice games"
-      }
-    ],
-    "stack": "React · TypeScript · FastAPI · PostgreSQL · Redis · WebRTC",
-    "cta": "Open in Telegram",
-    "url": "https://t.me/AnteikuAnonBot",
-    "screens": [
-      [
-        "voice-home",
-        "voice-friends"
-      ],
-      [
-        "voice-room",
-        "voice-tictactoe"
-      ],
-      [
-        "voice-games",
-        "voice-leaderboard"
-      ]
-    ]
-  },
-  "pairs": [
-    [
-      {
-        "id": "anonka",
-        "eyebrow": "Bot and Mini App",
-        "title": "Anonka",
-        "text": "Anonymous questions through a personal link, separate links per platform, a story card and weekly stats.",
-        "stack": "Python · aiogram · FastAPI · PostgreSQL · React",
-        "url": "https://t.me/AnteikuAnonkaBot",
-        "screens": [
-          [
-            "anonka-link",
-            "anonka-settings"
-          ],
-          [
-            "anonka-story",
-            "anonka-bot"
-          ]
-        ]
-      },
-      {
-        "id": "checker",
-        "eyebrow": "Bot and Mini App",
-        "title": "File and link checker",
-        "text": "A verdict from 60+ antivirus engines plus ClamAV, file type, first-seen date and hashes. Works in groups, files are never stored.",
-        "stack": "Python · aiogram · FastAPI · VirusTotal · ClamAV",
-        "url": "https://t.me/AnteikuChekniBot",
-        "screens": [
-          [
-            "checker-clean",
-            "checker-home"
-          ],
-          [
-            "checker-danger",
-            "checker-profile"
-          ]
-        ]
-      }
-    ],
-    [
-      {
-        "id": "kachni",
-        "eyebrow": "Mini App",
-        "title": "Music and video downloader",
-        "text": "One search across several music sources, an in-app player, and TikTok, Reels and Shorts by link. Subscriptions and an admin panel.",
-        "stack": "Python · aiogram · FastAPI · React · TypeScript",
-        "url": "https://t.me/KachniBot",
-        "screens": [
-          [
-            "kachni-home",
-            "kachni-saved"
-          ],
-          [
-            "kachni-player",
-            "kachni-premium"
-          ]
-        ]
-      },
-      {
-        "id": "evelone",
-        "eyebrow": "Website",
-        "title": "evel.one",
-        "text": "My own site in two languages, with light and dark themes designed separately. Services, pricing and terms on one page.",
-        "stack": "React · TypeScript · Vite · Tailwind · Motion",
-        "url": "https://evel.one",
-        "browser": "evelone"
-      }
-    ]
-  ],
-  "zvukpad": {
-    "eyebrow": "Windows app",
-    "status": "In development",
-    "title": "Zvukpad",
-    "text": "My own soundboard. Sounds go into voice chat through your microphone, with hotkeys, a sound editor and text to speech. The interface is done, the audio engine is next.",
-    "stack": "Tauri · React · TypeScript",
-    "screen": "zvukpad"
   },
   "inkey": {
     "eyebrow": "Open source · Linux",
@@ -380,5 +258,65 @@
       "Windows · macOS · Linux"
     ],
     "url": "https://github.com/Ziuziuk-Denys/Flexolotl"
-  }
+  },
+  "works": {
+    "title": "In the works",
+    "items": [
+      {
+        "kind": "cursors",
+        "title": "Bivo",
+        "text": "An IDE in Rust and GPUI. Instant start, Vim-class input, many cursors.",
+        "code": "let text = Rope::from(source);"
+      },
+      {
+        "kind": "offline",
+        "title": "Lanito",
+        "text": "A messenger that keeps working when the internet is down."
+      },
+      {
+        "kind": "sound",
+        "title": "Zvukpad",
+        "text": "A soundboard that plays into voice chat through your microphone."
+      }
+    ]
+  },
+  "bots_label": {
+    "title": "Telegram bots",
+    "note": "Shipped for my own servers and clients. Each card opens the bot."
+  },
+  "bots": [
+    {
+      "id": "voice",
+      "title": "Anonymous voice chat",
+      "text": "Random matching, voice rooms, games and streaks",
+      "handle": "@AnteikuAnonBot",
+      "screen": "voice-home",
+      "url": "https://t.me/AnteikuAnonBot"
+    },
+    {
+      "id": "anonka",
+      "title": "Anonka",
+      "text": "Anonymous questions through a personal link",
+      "handle": "@AnteikuAnonkaBot",
+      "screen": "anonka-link",
+      "url": "https://t.me/AnteikuAnonkaBot"
+    },
+    {
+      "id": "checker",
+      "title": "File and link checker",
+      "text": "60+ antivirus engines, files never stored",
+      "handle": "@AnteikuChekniBot",
+      "screen": "checker-clean",
+      "url": "https://t.me/AnteikuChekniBot"
+    },
+    {
+      "id": "kachni",
+      "title": "Music and video downloader",
+      "text": "Search, an in-app player, TikTok and Reels",
+      "handle": "@KachniBot",
+      "screen": "kachni-home",
+      "url": "https://t.me/KachniBot"
+    }
+  ],
+  "credits": "Sky: <a href=\"https://commons.wikimedia.org/wiki/File:Cumulus_Humilis_Clouds_-_Tennessee,_USA_-_July_7,_2014.jpg\">Lee Ann Ratledge</a>, CC BY 4.0. Paper plane: <a href=\"https://commons.wikimedia.org/wiki/File:Found_paper_planes_I_(3486540637).jpg\">antjeverena</a>, CC BY-SA 2.0."
 }

@@ -26,25 +26,9 @@ WEIGHTS = [400, 500, 600, 700, 800]
 # (output name, source file without theme suffix, crop box as fractions, output width)
 SCREENS = [
     ("voice-home", "voice-chat/voice-chat-01-home", (0, 0, 1, 1), 480),
-    ("voice-room", "voice-chat/voice-chat-03-voice-room", (0, 0, 1, 1), 480),
-    ("voice-games", "voice-chat/voice-chat-05-games", (0, 0, 1, 1), 480),
-    ("voice-friends", "voice-chat/voice-chat-06-friends", (0, 0, 1, 1), 480),
-    ("voice-tictactoe", "voice-chat/voice-chat-04-game-tictactoe", (0, 0, 1, 1), 480),
-    ("voice-leaderboard", "voice-chat/voice-chat-09-leaderboard", (0, 0, 1, 1), 480),
-    ("anonka-settings", "anonka/anonka-03-settings", (0, 0, 1, 1), 360),
-    ("anonka-bot", "anonka/anonka-04-bot-start", (0, 0, 1, 1), 360),
-    ("checker-home", "checker/checker-01-miniapp-home", (0, 0, 1, 1), 360),
-    ("checker-profile", "checker/checker-04-profile", (0, 0, 1, 1), 360),
-    ("kachni-saved", "downloader/downloader-03-saved", (0, 0, 1, 1), 360),
-    ("kachni-premium", "downloader/downloader-04-premium", (0, 0, 1, 1), 360),
     ("anonka-link", "anonka/anonka-01-link", (0, 0, 1, 1), 360),
-    ("anonka-story", "anonka/anonka-02-story-card", (0, 0, 1, 1), 360),
     ("checker-clean", "checker/checker-02-report-clean-file", (0, 0, 1, 1), 360),
-    ("checker-danger", "checker/checker-03-report-link", (0, 0, 1, 1), 360),
     ("kachni-home", "downloader/downloader-01-home", (0, 0, 1, 1), 360),
-    ("kachni-player", "downloader/downloader-02-player", (0, 0, 1, 1), 360),
-    ("evelone", "evelone/evelone-01-hero-desktop", (0, 0, 0.62, 0.62), 760),
-    ("zvukpad", "zvukpad/zvukpad-06-editor-trim", (0, 0, 0.9, 0.9), 1100),
 ]
 
 

@@ -109,7 +109,7 @@ def paragraph(x, y, content, size, max_width, line_height, fill, weight=400):
 
 
 def eyebrow(x, y, content, fill):
-    return text(x, y, content.upper(), 12, fill, 500, "mono", 0.08)
+    return text(x, y, content, 13, fill, 700)
 
 
 # Drawing primitives
@@ -140,21 +140,6 @@ def image_data(name, theme):
     return f"data:image/jpeg;base64,{data}"
 
 
-def image_ratio(name):
-    # JPEG size from the SOF marker, so build.py needs no imaging library
-    raw = (SRC / "img" / f"{name}-light.jpg").read_bytes()
-    index = 2
-    while index < len(raw):
-        marker = raw[index + 1]
-        length = int.from_bytes(raw[index + 2:index + 4], "big")
-        if marker in (0xC0, 0xC1, 0xC2):
-            height = int.from_bytes(raw[index + 5:index + 7], "big")
-            width = int.from_bytes(raw[index + 7:index + 9], "big")
-            return height / width
-        index += 2 + length
-    raise ValueError(f"no frame header in {name}")
-
-
 def rise(content, delay, distance=""):
     variant = f" r{distance}" if distance else ""
     return f'<g class="r{variant}" style="animation-delay:{delay:.2f}s">{content}</g>'
@@ -183,49 +168,6 @@ def odometer(x, y, value, size, fill, delay, clip_id, weight=700, tracking=-0.04
         cursor += width
     parts.append("</g>")
     return "".join(parts)
-
-
-def phone(x, y, width, screens, theme, palette, clip_id, card_height, phase=0.0, period=9.0):
-    """A phone that runs past the bottom edge of the card. Extra screens fade in on a loop, like the app in use."""
-    if isinstance(screens, str):
-        screens = [screens]
-    bezel = 6
-    inner = width - bezel * 2
-    radius = 30
-    images = []
-    for index, screen in enumerate(screens):
-        screen_height = inner * image_ratio(screen)
-        if y + bezel + screen_height < card_height:
-            raise ValueError(f"{screen}: screenshot ends {card_height - y - bezel - screen_height:.0f}px above the card edge")
-        cycle = ""
-        if index:
-            start = phase + (index - 1) * period
-            cycle = f' class="cyc" opacity="0" style="animation:cycle {period * (len(screens) - 1):.1f}s ease-in-out {start:.2f}s infinite"'
-        images.append(
-            f'<image{cycle} href="{image_data(screen, theme)}" x="{x + bezel:.1f}" y="{y + bezel:.1f}" width="{inner:.1f}" '
-            f'height="{screen_height:.1f}" preserveAspectRatio="xMidYMin slice"/>'
-        )
-    height = card_height - y + 60
-    return (
-        f'<clipPath id="{clip_id}"><rect x="{x + bezel:.1f}" y="{y + bezel:.1f}" width="{inner:.1f}" '
-        f'height="{height:.1f}" rx="{radius - bezel}"/></clipPath>'
-        f'<g filter="url(#shadow)"><rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}" rx="{radius}" '
-        f'fill="{palette["bezel"]}" stroke="{palette["bezelEdge"]}" stroke-width="1"/></g>'
-        f'<g clip-path="url(#{clip_id})"><rect x="{x + bezel:.1f}" y="{y + bezel:.1f}" width="{inner:.1f}" height="{height:.1f}" fill="{palette["card"]}"/>'
-        + "".join(images)
-        + "</g>"
-    )
-
-
-def floating(content, delay):
-    return f'<g class="float" style="animation-delay:{delay:.2f}s">{content}</g>'
-
-
-def arrow_badge(x, y, palette):
-    return (
-        f'<circle cx="{x}" cy="{y}" r="17" fill="{palette["tile"]}"/>'
-        + icon("ms-north_east", x - 9, y - 9, 18, palette["text"])
-    )
 
 
 def document(width, height, body, theme, title, extra_css="", card=True, gutter=0, offset=0):
@@ -466,59 +408,15 @@ def render_now(theme):
             + text(80, y + 29.5, item["label"], 15.5, palette["text"], 500)
         )
         if item.get("live"):
-            label_width = text_width(item["live"], 12, 600, "mono", 0.06)
+            label_width = text_width(item["live"], 13, 700)
             row += (
                 f'<circle cx="{WIDTH - 52 - label_width - 14}" cy="{y + 24}" r="4" fill="{palette["green"]}"/>'
                 f'<circle class="ping" cx="{WIDTH - 52 - label_width - 14}" cy="{y + 24}" r="4" fill="{palette["green"]}"/>'
-                + text(WIDTH - 52, y + 28.5, item["live"], 12, palette["green"], 600, "mono", 0.06, anchor="end")
+                + text(WIDTH - 52, y + 29, item["live"], 13, palette["green"], 700, anchor="end")
             )
         parts.append(rise(row, 0.12 + index * 0.07))
         y += 56
     return document(WIDTH, y + 18, "".join(parts), theme, now["title"])
-
-
-def render_voice(theme):
-    """A live voice level across the page: the products are about voice, so this is the divider."""
-    palette = THEMES[theme]
-    height = 72
-    bars = 88
-    pitch = WIDTH / bars
-    parts = [
-        f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{WIDTH}" y2="0">'
-        f'<stop offset="0" stop-color="{palette["accent"]}" stop-opacity="0"/>'
-        f'<stop offset=".18" stop-color="{palette["accent"]}" stop-opacity=".9"/>'
-        f'<stop offset=".5" stop-color="#5ac8fa"/>'
-        f'<stop offset=".82" stop-color="{palette["accent"]}" stop-opacity=".9"/>'
-        f'<stop offset="1" stop-color="{palette["accent"]}" stop-opacity="0"/></linearGradient>'
-    ]
-    for index in range(bars):
-        position = index / (bars - 1)
-        envelope = math.sin(math.pi * position) ** 0.7
-        texture = 0.55 + 0.45 * math.sin(index * 0.9) * math.cos(index * 0.37)
-        bar_height = max(4, 6 + 52 * envelope * abs(texture))
-        x = index * pitch + (pitch - 3) / 2
-        delay = -((index * 0.137 + math.sin(index) * 0.4) % 1.6)
-        duration = 1.1 + (index % 5) * 0.12
-        parts.append(
-            f'<rect class="eq" style="animation-duration:{duration:.2f}s;animation-delay:{delay:.2f}s" x="{x:.1f}" '
-            f'y="{(height - bar_height) / 2:.1f}" width="3" height="{bar_height:.1f}" rx="1.5" fill="url(#fade)"/>'
-        )
-    extra_css = (
-        ".eq{transform-box:fill-box;transform-origin:center;animation:eq 1.4s ease-in-out infinite alternate}"
-        "@keyframes eq{from{transform:scaleY(.18)}to{transform:scaleY(1)}}"
-    )
-    return document(WIDTH, height, "".join(parts), theme, "", extra_css, card=False)
-
-
-def render_section(section, theme):
-    palette = THEMES[theme]
-    parts = [
-        rise(text(4, 20, section["index"], 13, palette["accent"], 600, "mono", 0.06), 0.0),
-        rise(text(2, 66, section["title"], 40, palette["text"], 700, tracking=-0.035), 0.06),
-    ]
-    note, last_y = paragraph(4, 98, section["note"], 16, WIDTH - 8, 24, palette["muted"])
-    parts.append(rise(note, 0.12))
-    return document(WIDTH, round(last_y + 14), "".join(parts), theme, f'{section["title"]}. {section["note"]}', card=False)
 
 
 def project_text(project, x, y, max_width, title_size, palette):
@@ -531,123 +429,86 @@ def project_text(project, x, y, max_width, title_size, palette):
     body_size = 16 if title_size > 28 else 15
     body, last_y = paragraph(x, title_bottom + 32, project["text"], body_size, max_width, body_size * 1.5, palette["muted"])
     parts.append(rise(body, 0.16))
-    stack_lines = wrap(project["stack"], 11.5, max_width, 500, "mono")
+    stack_lines = wrap(project["stack"], 12.5, max_width, 500)
     stack_y = last_y + 30
     for index, line in enumerate(stack_lines):
-        parts.append(rise(text(x, stack_y + index * 18, line, 11.5, palette["faint"], 500, "mono"), 0.22))
+        parts.append(rise(text(x, stack_y + index * 18, line, 12.5, palette["faint"], 500), 0.22))
     return "".join(parts), stack_y + (len(stack_lines) - 1) * 18
 
 
-def render_featured(theme):
+def render_label(label, theme):
     palette = THEMES[theme]
-    project = PROFILE["featured"]
-    parts = []
-    block, bottom = project_text(project, 40, 58, 420, 34, palette)
-    parts.append(block)
-
-    fact_x = 540
-    for index, fact in enumerate(project["facts"]):
-        x = fact_x + index * 136
-        fact_svg = odometer(x, 112, fact["value"], 56, palette["text"], 0.5 + index * 0.15, f"fact{index}")
-        label, _ = paragraph(x, 140, fact["label"], 14, 116, 19, palette["muted"])
-        parts.append(rise(fact_svg + label, 0.2 + index * 0.06))
-    cta_y = 212
-    cta = (
-        text(fact_x, cta_y, project["cta"], 15, palette["accent"], 600)
-        + icon("ms-north_east", fact_x + text_width(project["cta"], 15, 600) + 4, cta_y - 13, 15, palette["accent"])
-    )
-    parts.append(rise(cta, 0.3))
-    parts.append(arrow_badge(WIDTH - 44, 44, palette))
-
-    phone_width = 212
-    gap = 26
-    start_x = (WIDTH - (phone_width * 3 + gap * 2)) / 2
-    top = max(bottom, cta_y) + 44
-    offsets = [40, 0, 40]
-    height = round(top + 320)
-    for index, screens in enumerate(project["screens"]):
-        x = start_x + index * (phone_width + gap)
-        device = phone(x, top + offsets[index], phone_width, screens, theme, palette, f"screen{index}", height, phase=2.2 + index * 1.4)
-        parts.append(rise(floating(device, -index * 1.7), 0.3 + index * 0.1, "2"))
-    title = f'{project["title"]}. {project["text"]}'
-    return document(WIDTH, height, "".join(parts), theme, title)
+    parts = [rise(text(2, 40, label["title"], 30, palette["text"], 800, tracking=-0.03), 0.0)]
+    parts.append(rise(text(4, 68, label["note"], 14, palette["muted"]), 0.08))
+    return document(WIDTH, 84, "".join(parts), theme, f'{label["title"]}. {label["note"]}', card=False)
 
 
-def browser(x, y, width, screen, theme, palette):
-    bar = 30
-    image_height = width * image_ratio(screen)
-    dots = "".join(
-        f'<circle cx="{x + 18 + index * 16}" cy="{y + bar / 2}" r="5" fill="{palette["line"]}"/>' for index in range(3)
-    )
-    return (
-        f'<clipPath id="window"><rect x="{x}" y="{y}" width="{width}" height="{bar + image_height:.1f}" rx="14"/></clipPath>'
-        f'<g filter="url(#shadow)"><rect x="{x}" y="{y}" width="{width}" height="{bar + image_height:.1f}" rx="14" fill="{palette["tile"]}"/></g>'
-        f'<g clip-path="url(#window)">{dots}'
-        f'<image href="{image_data(screen, theme)}" x="{x}" y="{y + bar}" width="{width}" height="{image_height:.1f}"/></g>'
-    )
-
-
-def render_pair_card(project, theme, height, side):
+def render_bot(bot, theme, side):
     palette = THEMES[theme]
-    parts = []
-    block, bottom = project_text(project, 28, 50, PAIR_WIDTH - 56 - 30, 26, palette)
-    parts.append(block)
-    parts.append(arrow_badge(PAIR_WIDTH - 40, 40, palette))
-    top = bottom + 34
-    if "screens" in project:
-        phone_width = 170
-        gap = 16
-        start_x = (PAIR_WIDTH - (phone_width * 2 + gap)) / 2
-        for index, screens in enumerate(project["screens"]):
-            x = start_x + index * (phone_width + gap)
-            device = phone(x, top + index * 28, phone_width, screens, theme, palette, f"screen{index}", height, phase=3.0 + side * 2.1 + index * 1.3)
-            parts.append(rise(floating(device, -index * 1.9 - side), 0.28 + index * 0.1, "2"))
-    else:
-        window_width = 560
-        if top + 6 + 30 + window_width * image_ratio(project["browser"]) < height + 20:
-            raise ValueError(f'{project["id"]}: browser window does not reach the card edge')
-        parts.append(rise(floating(browser(28, top + 6, window_width, project["browser"], theme, palette), -2.4), 0.28, "2"))
-    if height - top < 200:
-        raise ValueError(f'{project["id"]}: only {height - top:.0f}px left for screenshots')
-    title = f'{project["title"]}. {project["text"]}'
-    return document(PAIR_WIDTH, height, "".join(parts), theme, title, gutter=8, offset=8 if side else 0)
+    height = 96
+    thumb = (
+        f'<clipPath id="thumb"><rect x="18" y="16" width="64" height="64" rx="16"/></clipPath>'
+        f'<image href="{image_data(bot["screen"], theme)}" x="18" y="16" width="64" height="64" '
+        f'preserveAspectRatio="xMidYMin slice" clip-path="url(#thumb)"/>'
+        f'<rect x="18.5" y="16.5" width="63" height="63" rx="15.5" stroke="{palette["line"]}"/>'
+    )
+    words = (
+        text(98, 38, bot["title"], 15.5, palette["text"], 700, tracking=-0.015)
+        + text(98, 58, bot["text"], 12.5, palette["muted"])
+        + text(98, 77, bot["handle"], 11.5, palette["faint"], 500)
+    )
+    arrow = icon("ms-north_east", PAIR_WIDTH - 36, 18, 16, palette["faint"])
+    body = rise(thumb, 0.05 + side * 0.06) + rise(words + arrow, 0.1 + side * 0.06)
+    return document(PAIR_WIDTH, height, body, theme, f'{bot["title"]}: {bot["text"]}. {bot["handle"]}', gutter=8, offset=8 if side else 0)
 
 
-def render_zvukpad(theme):
+def render_works(theme):
     palette = THEMES[theme]
-    project = PROFILE["zvukpad"]
-    parts = []
-    block, bottom = project_text(project, 40, 58, 290, 34, palette)
-    parts.append(block)
-    status_y = bottom + 26
-    status_width = 14 + 8 + 8 + text_width(project["status"], 13, 600) + 14
-    status = (
-        f'<rect x="40" y="{status_y:.1f}" width="{status_width:.1f}" height="30" rx="15" fill="{palette["tile"]}"/>'
-        f'<circle cx="58" cy="{status_y + 15:.1f}" r="4" fill="{palette["amber"]}"/>'
-        f'<circle class="ping" cx="58" cy="{status_y + 15:.1f}" r="4" fill="{palette["amber"]}"/>'
-        + text(70, status_y + 20, project["status"], 13, palette["text"], 600)
-    )
-    parts.append(rise(status, 0.26))
-
-    window_x = 360
-    window_y = 64
-    window_width = 600
-    window_height = window_width * image_ratio(project["screen"])
-    window = (
-        f'<clipPath id="window"><rect x="{window_x}" y="{window_y}" width="{window_width}" height="{window_height:.1f}" rx="14"/></clipPath>'
-        f'<g filter="url(#shadow)"><rect x="{window_x}" y="{window_y}" width="{window_width}" height="{window_height:.1f}" rx="14" '
-        f'fill="{palette["tile"]}" stroke="{palette["line"]}"/></g>'
-        f'<image href="{image_data(project["screen"], theme)}" x="{window_x}" y="{window_y}" width="{window_width}" '
-        f'height="{window_height:.1f}" clip-path="url(#window)"/>'
-    )
-    parts.append(rise(floating(window, -1.2), 0.3, "2"))
-    height = max(round(status_y + 30 + 44), 400)
-    extra_css = (
-        "@keyframes ping{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(2.8)}}"
-        ".ping{transform-box:fill-box;transform-origin:center;animation:ping 2s ease-out infinite}"
-    )
-    title = f'{project["title"]}, {project["status"].lower()}. {project["text"]}'
-    return document(WIDTH, height, "".join(parts), theme, title, extra_css)
+    works = PROFILE["works"]
+    ink = palette["text"]
+    parts = [rise(text(28, 52, works["title"], 26, ink, 800, tracking=-0.03), 0.05)]
+    gap = 12
+    tile_w = (WIDTH - 56 - gap * 2) / 3
+    tile_y, tile_h = 74, 206
+    css = []
+    for index, item in enumerate(works["items"]):
+        x = 28 + index * (tile_w + gap)
+        tile = f'<rect x="{x:.1f}" y="{tile_y}" width="{tile_w:.1f}" height="{tile_h}" rx="20" fill="{palette["tile"]}"/>'
+        motif_y = tile_y + 22
+        if item["kind"] == "cursors":
+            # Three carets blink on the same line, the way Bivo edits with many cursors
+            code_x = x + 20
+            tile += text(code_x, motif_y + 44, item["code"], 12.5, ink, 500, "mono")
+            for order, column in enumerate((4, 12, 23)):
+                caret_x = code_x + text_width(item["code"][:column], 12.5, 500, "mono")
+                tile += f'<rect class="caret" style="animation-delay:{order * 0.18:.2f}s" x="{caret_x:.1f}" y="{motif_y + 29}" width="2" height="19" rx="1" fill="{palette["accent"]}"/>'
+        elif item["kind"] == "offline":
+            # Two devices pass a message along a short link with no internet in between
+            left, right, mid = x + 40, x + tile_w - 40, motif_y + 38
+            tile += (
+                f'<line x1="{left}" y1="{mid}" x2="{right:.1f}" y2="{mid}" stroke="{palette["line"]}" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>'
+                f'<rect x="{left - 14}" y="{mid - 22}" width="28" height="44" rx="7" fill="{palette["card"]}" stroke="{ink}" stroke-width="1.5"/>'
+                f'<rect x="{right - 14:.1f}" y="{mid - 22}" width="28" height="44" rx="7" fill="{palette["card"]}" stroke="{ink}" stroke-width="1.5"/>'
+                f'<g class="hop"><rect x="{left + 18}" y="{mid - 9}" width="26" height="18" rx="9" fill="{palette["accent"]}"/></g>'
+                + text((left + right) / 2, mid - 18, "no internet", 11.5, palette["faint"], 600, anchor="middle")
+            )
+            css.append(f".hop{{animation:hop 3.2s cubic-bezier(.65,0,.35,1) infinite}}@keyframes hop{{0%,15%{{transform:none}}75%,100%{{transform:translateX({right - left - 62:.1f}px)}}}}")
+        else:
+            # A soundboard level meter bouncing to the sound
+            bars = 18
+            bar_w = (tile_w - 40 - (bars - 1) * 4) / bars
+            for order in range(bars):
+                bx = x + 20 + order * (bar_w + 4)
+                bh = 14 + (order * 7) % 34
+                tile += f'<rect class="bar" style="animation-delay:{-order * 0.13:.2f}s" x="{bx:.1f}" y="{motif_y + 62 - bh}" width="{bar_w:.1f}" height="{bh}" rx="{bar_w / 2:.1f}" fill="{palette["accent"]}" fill-opacity=".85"/>'
+        tile += text(x + 20, tile_y + 128, item["title"], 20, ink, 800, tracking=-0.025)
+        for line_index, line in enumerate(wrap(item["text"], 13, tile_w - 40)):
+            tile += text(x + 20, tile_y + 152 + line_index * 18, line, 13, palette["muted"])
+        parts.append(rise(tile, 0.12 + index * 0.08))
+    css.append("@keyframes blink{50%{opacity:0}}.caret{animation:blink 1.1s step-end infinite}")
+    css.append(".bar{transform-box:fill-box;transform-origin:50% 100%;animation:bar 1.1s ease-in-out infinite alternate}@keyframes bar{from{transform:scaleY(.35)}}")
+    title = works["title"] + ": " + "; ".join(f'{item["title"]}, {item["text"]}' for item in works["items"])
+    return document(WIDTH, tile_y + tile_h + 26, "".join(parts), theme, title, "".join(css))
 
 
 def demo_frames(demo):
@@ -741,12 +602,12 @@ def render_inkey(theme):
     key_y = field_y + 54 + 36
     panel = (
         f'<rect x="{panel_x}" y="{panel_y}" width="{panel_width}" height="{panel_height}" rx="22" fill="{palette["tile"]}"/>'
-        + text(panel_x + 24, panel_y + 36, "DEMO", 11, palette["faint"], 500, "mono", 0.1)
-        + text(panel_x + panel_width - 24, panel_y + 36, "EN layout → RU word", 11, palette["faint"], 500, "mono", 0.02, anchor="end")
+        + text(panel_x + 24, panel_y + 36, "Demo", 12.5, palette["faint"], 700)
+        + text(panel_x + panel_width - 24, panel_y + 36, "EN layout → RU word", 12.5, palette["faint"], 500, anchor="end")
         + f'<rect x="{field_x}" y="{field_y}" width="{field_width}" height="54" rx="14" fill="{palette["card"]}" stroke="{palette["line"]}"/>'
         + "".join(frame_svgs)
         + f'<g class="key"><rect x="{key_x:.1f}" y="{key_y}" width="{key_width}" height="40" rx="10" stroke="{palette["line"]}"/>'
-        + text(key_x + key_width / 2, key_y + 25, "space", 13, palette["muted"], 500, "mono", anchor="middle")
+        + text(key_x + key_width / 2, key_y + 25, "space", 13, palette["muted"], 600, anchor="middle")
         + "</g>"
         + text(panel_x + panel_width / 2, key_y + 68, "The word is checked when you press space", 13, palette["faint"], 400, anchor="middle")
     )
@@ -763,7 +624,7 @@ def render_stack(theme):
     chip_start = 176
     delay = 0.1
     for group in stack["groups"]:
-        parts.append(rise(text(40, y + 22, group["title"].upper(), 11.5, palette["faint"], 500, "mono", 0.08), delay))
+        parts.append(rise(text(40, y + 22, group["title"], 13, palette["muted"], 700), delay))
         x = chip_start
         for icon_name, label in group["items"]:
             width = 12 + 16 + 8 + text_width(label, 14, 500) + 14
@@ -890,7 +751,7 @@ def render_activity(theme, activity):
         if week_start.month != previous_month and week < weeks - 1:
             label_date = week_start if week_start.day <= 7 or week == 0 else None
             if label_date:
-                month_labels.append(text(grid_x + week * (cell + gap), grid_y - 12, label_date.strftime("%b"), 11, palette["faint"], 500, "mono"))
+                month_labels.append(text(grid_x + week * (cell + gap), grid_y - 12, label_date.strftime("%b"), 11.5, palette["faint"], 500))
             previous_month = week_start.month
         for weekday in range(7):
             date = week_start + dt.timedelta(days=weekday)
@@ -917,12 +778,12 @@ def render_activity(theme, activity):
 
     legend_y = grid_y + 7 * (cell + gap) + 18
     legend_x = grid_x + grid_width - 5 * (cell + gap) + gap - 40
-    legend = text(legend_x - 10, legend_y + 11, "Less", 11, palette["faint"], 500, "mono", anchor="end")
+    legend = text(legend_x - 10, legend_y + 11, "Less", 11.5, palette["faint"], 500, anchor="end")
     for level in range(5):
         legend += f'<rect x="{legend_x + level * (cell + gap)}" y="{legend_y}" width="{cell}" height="{cell}" rx="4" fill="{palette["heat"][level]}"/>'
-    legend += text(legend_x + 5 * (cell + gap) + 6, legend_y + 11, "More", 11, palette["faint"], 500, "mono")
+    legend += text(legend_x + 5 * (cell + gap) + 6, legend_y + 11, "More", 11.5, palette["faint"], 500)
     parts.append(rise(legend, 0.5))
-    parts.append(text(WIDTH - 40, 58, copy["updated"], 11.5, palette["faint"], 500, "mono", 0.04, anchor="end"))
+    parts.append(text(WIDTH - 40, 58, copy["updated"], 12.5, palette["faint"], 500, anchor="end"))
 
     height = max(legend_y + cell + 40, 316)
     title = f'{activity["total"]} {copy["contributions"]}, {first_tile[0].lower()} {first_tile[1]}, longest streak {longest}'
@@ -962,7 +823,7 @@ def render_working(theme):
             f'<rect x="{x:.1f}" y="{tile_y:.1f}" width="{tile_width:.1f}" height="{tile_height}" rx="18" fill="{palette["tile"]}"/>'
             f'<rect x="{x + 20:.1f}" y="{tile_y + 20:.1f}" width="{segment_width:.1f}" height="3" rx="1.5" fill="{palette["line"]}"/>'
             f'<rect class="seg{index}" x="{x + 20:.1f}" y="{tile_y + 20:.1f}" width="{segment_width:.1f}" height="3" rx="1.5" fill="{palette["accent"]}"/>'
-            + text(x + 20, tile_y + 52, f"0{index + 1}", 13, palette["accent"], 600, "mono", 0.06)
+            + text(x + 20, tile_y + 52, f"0{index + 1}", 13, palette["accent"], 700)
             + lines
         )
         parts.append(rise(tile, 0.16 + index * 0.08))
@@ -1036,15 +897,16 @@ def render_readme():
         linked(link["url"], picture(f"link-{index}", link["label"], f"{link_width(link) * scale / WIDTH * 100:.2f}%"))
         for index, link in enumerate(PROFILE["links"])
     )
-    featured = PROFILE["featured"]
-    pair_rows = []
-    for pair in PROFILE["pairs"]:
-        cells = [linked(project["url"], picture(f'project-{project["id"]}', f'{project["title"]}: {project["text"]}', "49.9%")) for project in pair]
-        pair_rows.append("".join(cells))
-    shipped = PROFILE["sections"]["shipped"]
-    building = PROFILE["sections"]["building"]
-    zvukpad = PROFILE["zvukpad"]
+    nuvo = PROFILE["nuvo"]
+    flex = PROFILE["flexolotl"]
     inkey = PROFILE["inkey"]
+    works = PROFILE["works"]
+    label = PROFILE["bots_label"]
+    bots = PROFILE["bots"]
+    bot_rows = [
+        "".join(linked(bot["url"], picture(f'bot-{bot["id"]}', f'{bot["title"]}: {bot["text"]}', "49.9%")) for bot in bots[row:row + 2])
+        for row in range(0, len(bots), 2)
+    ]
     working = PROFILE["working"]
 
     blocks = [
@@ -1052,17 +914,17 @@ def render_readme():
         picture("hero", hero["alt"]),
         links,
         picture("now", PROFILE["now"]["title"] + ": " + "; ".join(item["label"] for item in PROFILE["now"]["items"])),
-        picture("voice", ""),
-        picture("section-shipped", f'{shipped["title"]}. {shipped["note"]}'),
-        linked(featured["url"], picture("project-voice", f'{featured["title"]}: {featured["text"]}')),
-        *pair_rows,
-        picture("section-building", f'{building["title"]}. {building["note"]}'),
-        picture("project-zvukpad", f'{zvukpad["title"]} ({zvukpad["status"].lower()}): {zvukpad["text"]}'),
+        linked(nuvo["url"], picture("project-nuvo", f'{nuvo["title"]}: {" ".join(nuvo["headline"])} {nuvo["text"]}')),
+        linked(flex["url"], picture("project-flexolotl", f'{flex["title"]}: {flex["text"]}')),
         linked(inkey["url"], picture("project-inkey", f'{inkey["title"]}: {inkey["text"]}')),
+        picture("works", works["title"] + ": " + "; ".join(f'{item["title"]}, {item["text"]}' for item in works["items"])),
+        picture("bots-label", f'{label["title"]}. {label["note"]}'),
+        *bot_rows,
         picture("stack", "Stack: " + ", ".join(label for group in PROFILE["stack"]["groups"] for _, label in group["items"])),
         picture("activity", "GitHub activity: contributions in the last year and streaks"),
         linked(working["url"], picture("working", f'{working["title"]}. {working["text"]} Email {working["button"]}')),
-        '<sub>The cards are SVG, generated by <a href="scripts/build.py">scripts/build.py</a> from <a href="profile.json">profile.json</a>. Activity refreshes every hour.</sub>',
+        '<sub>The cards are SVG, generated by <a href="scripts/build.py">scripts/build.py</a> from <a href="profile.json">profile.json</a>. Activity refreshes every hour.<br>'
+        + PROFILE["credits"] + "</sub>",
         "</div>",
     ]
     return "\n\n".join(blocks) + "\n"
@@ -1070,26 +932,23 @@ def render_readme():
 
 def main():
     activity = fetch_activity()
-    pair_height = 568
     for theme in THEMES:
         cards = {
             "hero": render_hero(theme),
             "now": render_now(theme),
-            "voice": render_voice(theme),
-            "section-shipped": render_section(PROFILE["sections"]["shipped"], theme),
-            "section-building": render_section(PROFILE["sections"]["building"], theme),
-            "project-voice": render_featured(theme),
-            "project-zvukpad": render_zvukpad(theme),
+            "project-nuvo": render_nuvo(theme),
+            "project-flexolotl": render_flexolotl(theme),
             "project-inkey": render_inkey(theme),
+            "works": render_works(theme),
+            "bots-label": render_label(PROFILE["bots_label"], theme),
             "stack": render_stack(theme),
             "activity": render_activity(theme, activity),
             "working": render_working(theme),
         }
         for index, link in enumerate(PROFILE["links"]):
             cards[f"link-{index}"] = render_link(link, index, theme)
-        for pair in PROFILE["pairs"]:
-            for side, project in enumerate(pair):
-                cards[f'project-{project["id"]}'] = render_pair_card(project, theme, pair_height, side)
+        for index, bot in enumerate(PROFILE["bots"]):
+            cards[f'bot-{bot["id"]}'] = render_bot(bot, theme, index % 2)
         for name, svg in cards.items():
             (OUT / f"{name}-{theme}.svg").write_text(svg)
     (ROOT / "README.md").write_text(render_readme())
