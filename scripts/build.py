@@ -7,6 +7,7 @@ is set, otherwise from the cached assets/src/activity.json.
 """
 
 import base64
+import hashlib
 import datetime as dt
 import json
 import math
@@ -979,10 +980,16 @@ def render_signature(right, bottom, height, color):
 
 # README
 
+def versioned(path):
+    # GitHub serves README images through a cache keyed by URL, so a changed card needs a new URL
+    digest = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:10]
+    return f"{path}?v={digest}"
+
+
 def picture(name, alt, width="100%"):
     return (
-        f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{name}-dark.svg">'
-        f'<img src="assets/{name}-light.svg" width="{width}" alt="{escape(alt, {chr(34): "&quot;"})}"></picture>'
+        f'<picture><source media="(prefers-color-scheme: dark)" srcset="{versioned(f"assets/{name}-dark.svg")}">'
+        f'<img src="{versioned(f"assets/{name}-light.svg")}" width="{width}" alt="{escape(alt, {chr(34): "&quot;"})}"></picture>'
     )
 
 
