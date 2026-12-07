@@ -283,41 +283,40 @@ def asset_data(file_name):
 
 def render_hero(theme):
     hero = PROFILE["hero"]
-    height = 472
+    height = 462
     ink = "#0b1530"
 
-    # The sky and its cut-out cloud drift together, so the cloud stays registered over the name
     sky = f'<image href="{asset_data("sky.jpg")}" x="-20" y="-11" width="880" height="495" preserveAspectRatio="xMidYMid slice"/>'
-    cloud = f'<image href="{asset_data("cloud.webp")}" x="-20" y="-11" width="880" height="495"/>'
-    name_size = 188
-    name = rise(text(16, 366, hero["name"], name_size, ink, 800, tracking=-0.055), 0.15, 2)
-    first = rise(text(26, 210, hero["first"], 22, ink, 700, tracking=-0.01), 0.1)
-
-    top = (
-        text(28, 42, hero["line"], 14, ink, 700)
-        + text(WIDTH - 28, 42, hero["issue"], 14, ink, 700, anchor="end")
+    word = text(WIDTH / 2, 320, hero["word"], 318, "#ffffff", 800, tracking=-0.06, anchor="middle", extra=' fill-opacity=".45"')
+    plane = (
+        f'<g class="glide"><image href="{asset_data("plane.webp")}" x="535" y="110" width="216" height="245" '
+        f'transform="rotate(172 643 232.5)"/></g>'
     )
 
-    column = (WIDTH - 56) / len(hero["credits"])
-    credits = f'<rect x="28" y="{height - 62}" width="{WIDTH - 56}" height="1" fill="{ink}" opacity=".35"/>'
-    for index, credit in enumerate(hero["credits"]):
-        x = 28 + index * column
-        credits += rise(
-            text(x, height - 38, credit["role"], 12, ink, 700) + text(x, height - 20, credit["who"], 14, ink, 400),
-            0.6 + index * 0.08,
+    pills = ""
+    pill_x = WIDTH - 22
+    for label in reversed(hero["pills"]):
+        width = text_width(label, 11, 700) + 22
+        pill_x -= width
+        pills = (
+            f'<rect x="{pill_x:.1f}" y="17" width="{width:.1f}" height="25" rx="12.5" fill="#ffffff" fill-opacity=".85"/>'
+            + text(pill_x + 11, 33.5, label, 11, ink, 700)
+            + pills
         )
+        pill_x -= 6
 
-    plane = (
-        f'<g class="glide"><image href="{asset_data("plane.webp")}" x="560" y="96" width="176" height="199" '
-        f'transform="rotate(172 648 195.5)"/></g>'
+    note = text(23, 401, hero["lead"], 12, ink, 800) + text(23, 418, hero["note"], 12, ink, 400)
+    meta = "".join(
+        text(WIDTH - 23, 418 + index * 17 - (len(hero["meta"]) - 1) * 17, line, 12, ink, 700, anchor="end")
+        for index, line in enumerate(hero["meta"])
     )
 
     body = (
-        f'<g class="drift">{sky}{name}{cloud}</g>'
-        + first
-        + rise(top, 0.05)
-        + rise(plane, 0.35, 2)
-        + credits
+        f'<g class="drift">{sky}</g>'
+        + rise(word, 0.1, 2)
+        + rise(plane, 0.3, 2)
+        + rise(text(22, 34, hero["name"], 15, ink, 800, tracking=-0.02) + pills, 0.05)
+        + rise(note + meta, 0.5)
     )
     extra_css = (
         ".drift{animation:drift 26s ease-in-out infinite alternate}"

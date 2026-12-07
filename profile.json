@@ -1,29 +1,20 @@
 {
   "login": "Ziuziuk-Denys",
   "hero": {
-    "first": "Denys",
-    "name": "Ziuziuk",
-    "issue": "Vol 1",
-    "line": "Solo developer and student, UK",
-    "credits": [
-      {
-        "role": "Design",
-        "who": "Denys Ziuziuk"
-      },
-      {
-        "role": "Code",
-        "who": "Denys Ziuziuk"
-      },
-      {
-        "role": "Releases",
-        "who": "Denys Ziuziuk"
-      },
-      {
-        "role": "Support",
-        "who": "Denys Ziuziuk"
-      }
+    "name": "Denys Ziuziuk",
+    "word": "SOLO",
+    "pills": [
+      "Telegram",
+      "LinkedIn",
+      "evel.one"
     ],
-    "alt": "Denys Ziuziuk, solo developer and student in the UK. A paper plane flies through the sky; every credit, from design to support, is Denys Ziuziuk."
+    "lead": "Folded and flown by one person.",
+    "note": "I design, build and ship every app myself.",
+    "meta": [
+      "Student · UK",
+      "Open to freelance"
+    ],
+    "alt": "Denys Ziuziuk. A paper plane flies up through the word SOLO across a blue sky: one person designs, builds and ships every app. Student in the UK, open to freelance."
   },
   "links": [
     {
