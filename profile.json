@@ -352,5 +352,20 @@
     ],
     "button": "denys.ziuziuk.w@gmail.com",
     "url": "mailto:denys.ziuziuk.w@gmail.com"
-  }
+  },
+  "products": [
+    {
+      "id": "nuvo",
+      "word": "NUVO",
+      "title": "Nuvo",
+      "text": "A local-first music player for Linux, Windows and macOS. YouTube, SoundCloud and your own files, lyrics in sync, no account.",
+      "facts": [
+        "v0.5.2",
+        "24 stars",
+        "Free and open source"
+      ],
+      "shot": "nuvo-discover",
+      "url": "https://github.com/Ziuziuk-Denys/Nuvo"
+    }
+  ]
 }

@@ -327,6 +327,49 @@ def render_hero(theme):
     return document(WIDTH, height, body, theme, hero["alt"], extra_css)
 
 
+def render_product(product, theme):
+    height = 420
+    ink = "#0b1530"
+    sky = f'<image href="{asset_data("sky.jpg")}" x="-20" y="-60" width="880" height="495" preserveAspectRatio="xMidYMid slice"/>'
+    word = text(WIDTH / 2, 214, product["word"], 262, "#ffffff", 800, tracking=-0.06, anchor="middle", extra=' fill-opacity=".45"')
+
+    shot_x, shot_y, shot_w = 384, 118, 430
+    shot_h = round(shot_w * 676 / 1040, 1)
+    window = (
+        f'<clipPath id="shot"><rect x="{shot_x}" y="{shot_y}" width="{shot_w}" height="{shot_h}" rx="12"/></clipPath>'
+        f'<g class="glide"><rect x="{shot_x}" y="{shot_y}" width="{shot_w}" height="{shot_h}" rx="12" fill="#ffffff" filter="url(#shadow)"/>'
+        f'<image href="{asset_data(product["shot"] + "-" + theme + ".jpg")}" x="{shot_x}" y="{shot_y}" width="{shot_w}" height="{shot_h}" clip-path="url(#shot)"/></g>'
+    )
+
+    title = text(26, 300, product["title"], 30, ink, 800, tracking=-0.03)
+    lines = wrap(product["text"], 13, 320)
+    description = "".join(text(26, 326 + index * 18, line, 13, ink, 400) for index, line in enumerate(lines))
+    pill_x, pills = 26, ""
+    pill_y = 326 + len(lines) * 18 + 2
+    for fact in product["facts"]:
+        width = text_width(fact, 11, 700) + 20
+        pills += (
+            f'<rect x="{pill_x:.1f}" y="{pill_y}" width="{width:.1f}" height="24" rx="12" fill="#ffffff" fill-opacity=".85"/>'
+            + text(pill_x + 10, pill_y + 16, fact, 11, ink, 700)
+        )
+        pill_x += width + 6
+
+    body = (
+        f'<g class="drift">{sky}</g>'
+        + rise(word, 0.1, 2)
+        + rise(window, 0.25, 2)
+        + rise(title + description + pills, 0.4)
+    )
+    extra_css = (
+        ".drift{animation:drift 26s ease-in-out infinite alternate}"
+        "@keyframes drift{to{transform:translate(14px,4px)}}"
+        ".glide{animation:glide 7s ease-in-out infinite alternate}"
+        "@keyframes glide{to{transform:translateY(-8px)}}"
+    )
+    alt = f'{product["title"]}: {product["text"]} {" · ".join(product["facts"])}'
+    return document(WIDTH, height, body, theme, alt, extra_css)
+
+
 def link_width(link):
     return 16 + 18 + 9 + text_width(link["label"], 15, 500) + 8 + 14 + 16 + 8
 
