@@ -37,8 +37,20 @@ def test_demo_frames():
     assert frames[-1] == ("привет как", "", True)
 
 
+def test_installer_downloads():
+    releases = [{"assets": [
+        {"name": "Nuvo-0.5.2-x64.exe", "download_count": 10},
+        {"name": "Nuvo-0.5.2-x86_64.AppImage", "download_count": 5},
+        {"name": "latest.yml", "download_count": 900},
+        {"name": "Nuvo-0.5.2-x64.exe.blockmap", "download_count": 70},
+    ]}]
+    # Updater metadata and blockmaps are fetched on every update check, so they do not count
+    assert build.installer_downloads(releases, [".exe", ".appimage"]) == 15
+
+
 if __name__ == "__main__":
     test_streaks()
     test_wrap()
     test_demo_frames()
+    test_installer_downloads()
     print("ok")

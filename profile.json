@@ -239,11 +239,12 @@
     ],
     "text": "A music player for Linux, Windows and macOS. YouTube, SoundCloud and your own files, with no account and no Nuvo server.",
     "facts": [
-      "v0.5.2",
-      "24 stars",
+      "{version}",
+      "{stars} stars",
       "Free and open source"
     ],
-    "url": "https://github.com/Ziuziuk-Denys/Nuvo"
+    "url": "https://github.com/Ziuziuk-Denys/Nuvo",
+    "repo": "Ziuziuk-Denys/Nuvo"
   },
   "flexolotl": {
     "title": "Flexolotl",
@@ -253,11 +254,12 @@
     ],
     "text": "A native app for your Discord status. The window is your profile card: any text, pictures, two buttons and the song that plays. No bot, no token.",
     "facts": [
-      "v0.2.0",
+      "{version}",
       "Rust and GPUI",
       "Windows · macOS · Linux"
     ],
-    "url": "https://github.com/Ziuziuk-Denys/Flexolotl"
+    "url": "https://github.com/Ziuziuk-Denys/Flexolotl",
+    "repo": "Ziuziuk-Denys/Flexolotl"
   },
   "bots_label": {
     "title": "Telegram bots",
@@ -326,5 +328,17 @@
       "Rust core"
     ],
     "bubble": "Still here?"
+  },
+  "downloads": {
+    "label": "downloads",
+    "files": [
+      ".exe",
+      ".appimage",
+      ".dmg",
+      ".deb",
+      ".rpm",
+      ".zip",
+      ".tar.gz"
+    ]
   }
 }

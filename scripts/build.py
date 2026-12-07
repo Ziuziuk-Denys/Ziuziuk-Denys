@@ -223,6 +223,66 @@ def asset_data(file_name):
     return f"data:{mime};base64,{data}"
 
 
+def github_get(path):
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "profile-build"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"bearer {token}"
+    request = urllib.request.Request(f"https://api.github.com/{path}", headers=headers)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+def installer_downloads(releases, suffixes):
+    """Release downloads of installers only: updater metadata like latest.yml is fetched on every update check."""
+    return sum(
+        asset["download_count"]
+        for release in releases
+        for asset in release["assets"]
+        if asset["name"].lower().endswith(tuple(suffixes))
+    )
+
+
+def fetch_counters():
+    cache = SRC / "counters.json"
+    cached = json.loads(cache.read_text()) if cache.exists() else {}
+    suffixes = PROFILE["downloads"]["files"]
+    counters = {}
+    for key in ("nuvo", "flexolotl"):
+        repo = PROFILE[key]["repo"]
+        try:
+            info = github_get(f"repos/{repo}")
+            releases = github_get(f"repos/{repo}/releases?per_page=100")
+            published = [release for release in releases if not release["draft"] and not release["prerelease"]]
+            counters[key] = {
+                "downloads": installer_downloads(releases, suffixes),
+                "stars": info["stargazers_count"],
+                "version": published[0]["tag_name"] if published else "",
+            }
+        except (OSError, KeyError, ValueError):
+            # Offline or rate limited: keep the last known numbers
+            if key not in cached:
+                raise
+            counters[key] = cached[key]
+    cache.write_text(json.dumps(counters, indent=2) + "\n")
+    return counters
+
+
+def facts_for(key, counters):
+    values = counters[key]
+    return [fact.format(version=values["version"], stars=values["stars"]) for fact in PROFILE[key]["facts"]]
+
+
+def counter(right, y, value, label, fill, muted, delay, clip_id):
+    number = f"{value:,}"
+    size = 40
+    x = right - text_width(number, size, 800, tracking=-0.04)
+    return (
+        odometer(x, y, number, size, fill, delay, clip_id, weight=800)
+        + text(right, y + 20, label, 13, muted, 600, anchor="end")
+    )
+
+
 def render_hero(theme):
     hero = PROFILE["hero"]
     height = 462
@@ -269,7 +329,7 @@ def render_hero(theme):
     return document(WIDTH, height, body, theme, hero["alt"], extra_css)
 
 
-def render_nuvo(theme):
+def render_nuvo(theme, counters):
     nuvo = PROFILE["nuvo"]
     palette = THEMES[theme]
     height = 400
@@ -301,7 +361,7 @@ def render_nuvo(theme):
     lines = wrap(nuvo["text"], 13, 300)
     description = "".join(text(28, ground + 136 + index * 18, line, 13, palette["muted"], 400) for index, line in enumerate(lines))
     pill_x, pills = 360, ""
-    for fact in nuvo["facts"]:
+    for fact in facts_for("nuvo", counters):
         width = text_width(fact, 11, 700) + 20
         pills += (
             f'<rect x="{pill_x:.1f}" y="{height - 46}" width="{width:.1f}" height="24" rx="12" fill="{palette["tile"]}"/>'
@@ -310,20 +370,21 @@ def render_nuvo(theme):
         pill_x += width + 6
     name = text(WIDTH - 28, height - 29, nuvo["title"], 16, ink, 800, anchor="end", tracking=-0.02)
 
+    downloads = counter(WIDTH - 28, 62, counters["nuvo"]["downloads"], PROFILE["downloads"]["label"], "#ffffff", "#ffffff", 0.4, "nuvoDownloads")
     body = (
         sky + floor + covers + cloud
-        + rise(headline, 0.1) + rise(description, 0.2) + rise(pills + name, 0.3)
+        + rise(headline, 0.1) + rise(description, 0.2) + rise(pills + name, 0.3) + rise(downloads, 0.25)
     )
     extra_css = (
         # Each cover drops out of the cloud, lands on the shelf, then leaves for the next round
         ".fall{animation:fall 9s cubic-bezier(.3,.7,.3,1) infinite}"
         "@keyframes fall{0%{opacity:0;transform:translateY(-190px)}6%{opacity:1}22%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}"
     )
-    alt = f'{nuvo["title"]}: {" ".join(nuvo["headline"])} {nuvo["text"]} {" · ".join(nuvo["facts"])}'
+    alt = f'{nuvo["title"]}: {" ".join(nuvo["headline"])} {nuvo["text"]} {counters["nuvo"]["downloads"]:,} downloads. {" · ".join(facts_for("nuvo", counters))}'
     return document(WIDTH, height, body, theme, alt, extra_css)
 
 
-def render_flexolotl(theme):
+def render_flexolotl(theme, counters):
     flex = PROFILE["flexolotl"]
     palette = THEMES[theme]
     height = 400
@@ -352,7 +413,7 @@ def render_flexolotl(theme):
     lines = wrap(flex["text"], 13, 400)
     description = "".join(text(28, 222 + index * 19, line, 13, palette["muted"], 400) for index, line in enumerate(lines))
     pill_x, pills = 28, ""
-    for fact in flex["facts"]:
+    for fact in facts_for("flexolotl", counters):
         width = text_width(fact, 11, 700) + 20
         pills += (
             f'<rect x="{pill_x:.1f}" y="{height - 50}" width="{width:.1f}" height="24" rx="12" fill="{palette["tile"]}"/>'
@@ -363,6 +424,7 @@ def render_flexolotl(theme):
     body = (
         f'<rect width="{WIDTH}" height="{height}" fill="{paper}"/>'
         + rise(window, 0.15, 2) + rise(title, 0.05) + rise(states, 0.1) + rise(description + pills, 0.25)
+        + rise(counter(470, 68, counters["flexolotl"]["downloads"], PROFILE["downloads"]["label"], ink, palette["muted"], 0.4, "flexDownloads"), 0.2)
     )
     extra_css = (
         ".wipe{transform-box:fill-box;transform-origin:50% 0;animation:wipe 8s cubic-bezier(.65,0,.35,1) infinite}"
@@ -372,7 +434,7 @@ def render_flexolotl(theme):
         "@keyframes on{0%,34%{opacity:0}44%,84%{opacity:1}94%,100%{opacity:0}}"
         "@keyframes off{0%,34%{opacity:1}44%,84%{opacity:0}94%,100%{opacity:1}}"
     )
-    alt = f'{flex["title"]}: {flex["states"][1]} {flex["text"]} {" · ".join(flex["facts"])}'
+    alt = f'{flex["title"]}: {flex["states"][1]} {flex["text"]} {counters["flexolotl"]["downloads"]:,} downloads. {" · ".join(facts_for("flexolotl", counters))}'
     return document(WIDTH, height, body, theme, alt, extra_css)
 
 
@@ -972,12 +1034,13 @@ def render_readme():
 
 def main():
     activity = fetch_activity()
+    counters = fetch_counters()
     for theme in THEMES:
         cards = {
             "hero": render_hero(theme),
             "now": render_now(theme),
-            "project-nuvo": render_nuvo(theme),
-            "project-flexolotl": render_flexolotl(theme),
+            "project-nuvo": render_nuvo(theme, counters),
+            "project-flexolotl": render_flexolotl(theme, counters),
             "project-inkey": render_inkey(theme),
             "project-bivo": render_bivo(theme),
             "project-zvukpad": render_zvukpad(theme),
