@@ -1,19 +1,29 @@
 {
   "login": "Ziuziuk-Denys",
   "hero": {
-    "eyebrow": "Full-stack developer · UK, remote",
-    "name": "Denys Ziuziuk",
-    "subtitle": "I build Telegram Mini Apps, bots and web apps that people open from a link and use straight away. One person from the database schema to the deploy.",
-    "chips": [
+    "first": "Denys",
+    "name": "Ziuziuk",
+    "issue": "Vol 1",
+    "line": "Solo developer and student, UK",
+    "credits": [
       {
-        "icon": "status",
-        "label": "Open to freelance work"
+        "role": "Design",
+        "who": "Denys Ziuziuk"
       },
       {
-        "icon": "ms-schedule",
-        "label": "Replies the same day"
+        "role": "Code",
+        "who": "Denys Ziuziuk"
+      },
+      {
+        "role": "Releases",
+        "who": "Denys Ziuziuk"
+      },
+      {
+        "role": "Support",
+        "who": "Denys Ziuziuk"
       }
-    ]
+    ],
+    "alt": "Denys Ziuziuk, solo developer and student in the UK. A paper plane flies through the sky; every credit, from design to support, is Denys Ziuziuk."
   },
   "links": [
     {

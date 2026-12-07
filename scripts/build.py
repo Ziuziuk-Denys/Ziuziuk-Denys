@@ -275,109 +275,57 @@ def document(width, height, body, theme, title, extra_css="", card=True, gutter=
 
 # Cards
 
+def asset_data(file_name):
+    mime = {"jpg": "image/jpeg", "webp": "image/webp", "png": "image/png"}[file_name.rsplit(".", 1)[1]]
+    data = base64.b64encode((SRC / "img" / file_name).read_bytes()).decode()
+    return f"data:{mime};base64,{data}"
+
+
 def render_hero(theme):
-    palette = THEMES[theme]
     hero = PROFILE["hero"]
-    text_x = 268
-    text_width_max = WIDTH - text_x - 44
+    height = 472
+    ink = "#0b1530"
 
-    monogram_x = 136 - text_width("DZ", 88, 800, tracking=-0.04) / 2
-    avatar = (
-        '<linearGradient id="avatar" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#1f5fd6"/><stop offset=".5" stop-color="#2f7cf0"/>'
-        '<stop offset="1" stop-color="#5aa6ff"/></linearGradient>'
-        '<radialGradient id="avatarLight" cx=".72" cy=".3" r=".6">'
-        '<stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-        '<g class="p" style="animation-delay:.05s">'
-        '<rect x="44" y="52" width="184" height="184" rx="52" fill="url(#avatar)"/>'
-        '<rect x="44" y="52" width="184" height="184" rx="52" fill="url(#avatarLight)"/>'
-        f'{text(monogram_x, 175, "D", 88, "#ffffff", 800, tracking=-0.04)}'
-        f'{text(monogram_x + text_width("D", 88, 800, tracking=-0.04), 175, "Z", 88, "#c9e4ff", 800, tracking=-0.04)}'
-        # A glass highlight sweeps across the tile every few seconds
-        '<clipPath id="tile"><rect x="44" y="52" width="184" height="184" rx="52"/></clipPath>'
-        '<linearGradient id="sheenFill" x1="0" y1="0" x2="1" y2="0">'
-        '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".42"/>'
-        '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        '<g clip-path="url(#tile)"><path class="sheen" d="M-40 20 L20 20 L-60 280 L-120 280 Z" fill="url(#sheenFill)"/></g>'
-        "</g>"
+    # The sky and its cut-out cloud drift together, so the cloud stays registered over the name
+    sky = f'<image href="{asset_data("sky.jpg")}" x="-20" y="-11" width="880" height="495" preserveAspectRatio="xMidYMid slice"/>'
+    cloud = f'<image href="{asset_data("cloud.webp")}" x="-20" y="-11" width="880" height="495"/>'
+    name_size = 188
+    name = rise(text(16, 366, hero["name"], name_size, ink, 800, tracking=-0.055), 0.15, 2)
+    first = rise(text(26, 210, hero["first"], 22, ink, 700, tracking=-0.01), 0.1)
+
+    top = (
+        text(28, 42, hero["line"], 14, ink, 700)
+        + text(WIDTH - 28, 42, hero["issue"], 14, ink, 700, anchor="end")
     )
 
-    # Three soft light pools drift on different periods, so the motion never repeats exactly
-    pools = [
-        (palette["accent"], 720, 30, 250, "a1", 1.0),
-        ("#5ac8fa", 560, 300, 210, "a2", 0.8),
-        ("#9ec9ff", 840, 260, 190, "a3", 0.7),
-    ]
-    glow = ""
-    for color, cx, cy, radius, name, strength in pools:
-        glow += (
-            f'<radialGradient id="{name}g" cx=".5" cy=".5" r=".5">'
-            f'<stop offset="0" stop-color="{color}" stop-opacity="{palette["glow"] * strength:.3f}"/>'
-            f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>'
-            f'<g class="{name}"><circle cx="{cx}" cy="{cy}" r="{radius}" fill="url(#{name}g)"/></g>'
+    column = (WIDTH - 56) / len(hero["credits"])
+    credits = f'<rect x="28" y="{height - 62}" width="{WIDTH - 56}" height="1" fill="{ink}" opacity=".35"/>'
+    for index, credit in enumerate(hero["credits"]):
+        x = 28 + index * column
+        credits += rise(
+            text(x, height - 38, credit["role"], 12, ink, 700) + text(x, height - 20, credit["who"], 14, ink, 400),
+            0.6 + index * 0.08,
         )
 
-    rings = "".join(
-        f'<rect class="speak" style="animation-delay:{1.2 + index * 1.4:.1f}s" x="44" y="52" width="184" height="184" rx="52" '
-        f'stroke="{palette["accent"]}" stroke-width="2"/>'
-        for index in range(2)
+    plane = (
+        f'<g class="glide"><image href="{asset_data("plane.webp")}" x="560" y="96" width="176" height="199" '
+        f'transform="rotate(172 648 195.5)"/></g>'
     )
-    parts = [glow, rings, avatar]
-    parts.append(rise(eyebrow(text_x, 84, hero["eyebrow"], palette["muted"]), 0.12))
-    # The name comes in letter by letter while the weight grows from light to bold
-    letter_x = text_x
-    for index, char in enumerate(hero["name"]):
-        if char != " ":
-            parts.append(
-                f'<g class="ltr" style="animation-delay:{0.18 + index * 0.045:.3f}s">'
-                + text(letter_x, 140, char, 54, palette["text"], 700, tracking=-0.035)
-                + "</g>"
-            )
-        letter_x += text_width(char, 54, 700, tracking=-0.035)
-    subtitle, last_y = paragraph(text_x, 178, hero["subtitle"], 18, text_width_max, 26, palette["muted"])
-    parts.append(rise(subtitle, 0.28))
 
-    chip_x = text_x
-    chip_y = last_y + 26
-    chips = []
-    for index, chip in enumerate(hero["chips"]):
-        label_width = text_width(chip["label"], 14, 500)
-        width = 14 + 16 + 8 + label_width + 16
-        if chip_x + width > WIDTH - 40:
-            chip_x = text_x
-            chip_y += 42
-        if chip["icon"] == "status":
-            mark = (
-                f'<circle cx="{chip_x + 22}" cy="{chip_y + 17}" r="4.5" fill="{palette["green"]}"/>'
-                f'<circle class="ping" cx="{chip_x + 22}" cy="{chip_y + 17}" r="4.5" fill="{palette["green"]}"/>'
-            )
-        else:
-            mark = icon(chip["icon"], chip_x + 14, chip_y + 9, 16, palette["muted"])
-        chip_svg = (
-            f'<rect x="{chip_x:.1f}" y="{chip_y:.1f}" width="{width:.1f}" height="34" rx="17" fill="{palette["tile"]}"/>'
-            + mark
-            + text(chip_x + 38, chip_y + 22, chip["label"], 14, palette["text"], 500)
-        )
-        chips.append(spring(chip_svg, 0.75 + index * 0.1))
-        chip_x += width + 8
-    parts.extend(chips)
-
-    height = round(max(chip_y + 34 + 44, 288))
+    body = (
+        f'<g class="drift">{sky}{name}{cloud}</g>'
+        + first
+        + rise(top, 0.05)
+        + rise(plane, 0.35, 2)
+        + credits
+    )
     extra_css = (
-        f".ltr{{animation:rise 1s {EASE} both}}"
-        f".ltr text{{font-weight:700;animation:wght 1.8s {EASE} both;animation-delay:inherit}}"
-        "@keyframes wght{from{font-weight:200}}"
-        ".sheen{animation:sheen 6s cubic-bezier(.4,0,.2,1) 1.4s infinite}"
-        ".speak{opacity:0;transform-box:fill-box;transform-origin:center;animation:speak 2.8s cubic-bezier(.2,.7,.2,1) infinite}"
-        "@keyframes speak{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}"
-        "@keyframes sheen{0%{transform:translateX(0)}28%,100%{transform:translateX(380px)}}"
-        ".a1{animation:a1 17s ease-in-out infinite}.a2{animation:a2 23s ease-in-out infinite}.a3{animation:a3 29s ease-in-out infinite}"
-        "@keyframes a1{33%{transform:translate(-140px,70px)}66%{transform:translate(-40px,120px)}}"
-        "@keyframes a2{50%{transform:translate(180px,-120px)}}"
-        "@keyframes a3{40%{transform:translate(-220px,-60px)}80%{transform:translate(-90px,-150px)}}"
+        ".drift{animation:drift 26s ease-in-out infinite alternate}"
+        "@keyframes drift{to{transform:translate(14px,4px)}}"
+        ".glide{animation:glide 6s ease-in-out infinite alternate}"
+        "@keyframes glide{from{transform:translate(0,0)}to{transform:translate(10px,-14px)}}"
     )
-    title = f'{hero["name"]}. {hero["subtitle"]}'
-    return document(WIDTH, height, "".join(parts), theme, title, extra_css)
+    return document(WIDTH, height, body, theme, hero["alt"], extra_css)
 
 
 def link_width(link):
@@ -995,7 +943,7 @@ def render_readme():
 
     blocks = [
         '<div align="center">',
-        picture("hero", f'{hero["name"]}. {hero["eyebrow"]}. {hero["subtitle"]}'),
+        picture("hero", hero["alt"]),
         links,
         picture("now", PROFILE["now"]["title"] + ": " + "; ".join(item["label"] for item in PROFILE["now"]["items"])),
         picture("voice", ""),

@@ -1,6 +1,6 @@
 """Prepare the static inputs for build.py: font subsets, glyph metrics, icons and screenshot crops.
 
-Run locally when fonts, icons or screenshots change. Needs fonttools, brotli and pillow.
+Run locally when fonts, icons or screenshots change; each step runs only when its input is given. Needs fonttools, brotli and pillow.
 build.py itself uses the standard library only, so the hourly Action installs nothing.
 
     python scripts/prepare.py --fonts DIR --icons DIR --screens DIR --signature EMSAllure.svg
@@ -49,9 +49,14 @@ SCREENS = [
 
 
 def prepare_fonts(font_dir):
-    metrics = {}
-    for name, file_name in [("sans", "Geist.ttf"), ("mono", "GeistMono.ttf")]:
+    # Fonts missing from font_dir keep their current subset and metrics
+    metrics_path = SRC / "metrics.json"
+    metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
+    for name, file_name in [("sans", "Onest.ttf"), ("mono", "GeistMono.ttf")]:
         path = font_dir / file_name
+        if not path.exists():
+            print(f"skip {name}: {path} not found")
+            continue
 
         options = subset.Options()
         options.flavor = "woff2"
@@ -73,7 +78,7 @@ def prepare_fonts(font_dir):
             metrics[name][str(weight)] = {
                 chr(code): round(hmtx[cmap[code]][0] * scale) for code in UNICODES if code in cmap
             }
-    (SRC / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, separators=(",", ":")))
+    metrics_path.write_text(json.dumps(metrics, ensure_ascii=False, separators=(",", ":")))
 
 
 def prepare_icons(icon_dir):
@@ -153,16 +158,19 @@ def prepare_signature(font_path, word):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fonts", type=Path, required=True)
-    parser.add_argument("--icons", type=Path, required=True)
-    parser.add_argument("--screens", type=Path, required=True)
-    parser.add_argument("--signature", type=Path, required=True, help="EMSAllure.svg single-stroke font")
+    parser.add_argument("--icons", type=Path)
+    parser.add_argument("--screens", type=Path)
+    parser.add_argument("--signature", type=Path, help="EMSAllure.svg single-stroke font")
     args = parser.parse_args()
 
     SRC.mkdir(parents=True, exist_ok=True)
     prepare_fonts(args.fonts)
-    prepare_icons(args.icons)
-    prepare_screens(args.screens)
-    prepare_signature(args.signature, "Denys")
+    if args.icons:
+        prepare_icons(args.icons)
+    if args.screens:
+        prepare_screens(args.screens)
+    if args.signature:
+        prepare_signature(args.signature, "Denys")
 
 
 if __name__ == "__main__":
