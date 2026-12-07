@@ -22,7 +22,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=f3ba9bb762"><img src="assets/stack-light.svg?v=acc0bed05a" width="100%" alt="Stack: TypeScript, React, Next.js, Python, FastAPI, aiogram, Node.js, PostgreSQL, Redis, Supabase, Docker, Caddy, Nginx, Cloudflare, Linux, Tauri, Electron, Rust, C, WebRTC, LLM APIs, MCP servers"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg?v=8608fd959a"><img src="assets/activity-light.svg?v=9f9f15a4b0" width="100%" alt="GitHub activity: contributions in the last year and streaks"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg?v=b5b3b7df8c"><img src="assets/activity-light.svg?v=a2bfc847f6" width="100%" alt="GitHub activity: contributions in the last year and streaks"></picture>
 
 <a href="mailto:denys.ziuziuk.w@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/working-dark.svg?v=13d6121d9a"><img src="assets/working-light.svg?v=84cc7986d7" width="100%" alt="Working together. Remote, async, in writing. Open to contract, freelance and part-time work. Email denys.ziuziuk.w@gmail.com"></picture></a>
 
