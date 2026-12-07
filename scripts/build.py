@@ -329,64 +329,55 @@ def render_hero(theme):
 
 def render_nuvo(theme):
     nuvo = PROFILE["nuvo"]
-    height = 380
-    white = "#ffffff"
-    shade = ".38" if theme == "light" else ".55"
+    palette = THEMES[theme]
+    height = 400
+    ground = 196
+    ink = palette["text"]
 
-    background = (
-        f'<image href="{asset_data("nuvo-cover-blur.jpg")}" x="-40" y="-40" width="920" height="460" preserveAspectRatio="xMidYMid slice"/>'
-        f'<rect width="{WIDTH}" height="{height}" fill="#0a0d16" fill-opacity="{shade}"/>'
+    # Streaming lives in the cloud; Nuvo pulls the music down to your own machine
+    sky = (
+        f'<clipPath id="skyband"><rect width="{WIDTH}" height="{ground}"/></clipPath>'
+        f'<g clip-path="url(#skyband)"><image href="{asset_data("sky.jpg")}" x="-20" y="-150" width="880" height="495" preserveAspectRatio="xMidYMid slice"/></g>'
     )
-    cover = (
-        f'<clipPath id="cover"><rect x="40" y="44" width="200" height="200" rx="14"/></clipPath>'
-        f'<rect x="40" y="44" width="200" height="200" rx="14" fill="#000" filter="url(#shadow)"/>'
-        f'<image href="{asset_data("nuvo-cover.jpg")}" x="40" y="44" width="200" height="200" clip-path="url(#cover)"/>'
+    cloud = (
+        f'<g clip-path="url(#skyband)"><image href="{asset_data("cloud.webp")}" x="-20" y="-150" width="880" height="495"/></g>'
     )
-    song = (
-        text(40, 274, nuvo["song"], 15, white, 700)
-        + text(40, 293, nuvo["artist"], 13, white, 400, extra=' fill-opacity=".7"')
-        + f'<rect x="40" y="306" width="200" height="3" rx="1.5" fill="{white}" fill-opacity=".25"/>'
-        + f'<rect class="progress" x="40" y="306" width="200" height="3" rx="1.5" fill="{white}"/>'
-    )
+    size, gap, row_x = 80, 10, 360
+    covers = ""
+    for index in range(5):
+        x = row_x + index * (size + gap)
+        covers += (
+            f'<g class="fall" style="animation-delay:{index * 0.45:.2f}s">'
+            f'<clipPath id="c{index}"><rect x="{x}" y="{ground + 26}" width="{size}" height="{size}" rx="10"/></clipPath>'
+            f'<image href="{asset_data(f"cover-{index}.jpg")}" x="{x}" y="{ground + 26}" width="{size}" height="{size}" clip-path="url(#c{index})"/></g>'
+        )
+    floor = f'<rect y="{ground}" width="{WIDTH}" height="{height - ground}" fill="{palette["card"]}"/>'
 
-    # The current line lights up word by word, like Nuvo's synced lyrics
-    lyrics = ""
-    size, line_x, first_y, gap = 24, 290, 92, 46
-    current = 1
-    for index, line in enumerate(nuvo["lyrics"]):
-        y = first_y + index * gap
-        if index != current:
-            lyrics += text(line_x, y, line, size, white, 700, tracking=-0.015, extra=' fill-opacity=".32"')
-            continue
-        word_x = line_x
-        for order, word in enumerate(line.split()):
-            lyrics += text(word_x, y, word, size, white, 700, tracking=-0.015, extra=' fill-opacity=".32"')
-            lyrics += (
-                f'<g class="sing" style="animation-delay:{0.8 + order * 0.32:.2f}s">'
-                + text(word_x, y, word, size, white, 700, tracking=-0.015)
-                + "</g>"
-            )
-            word_x += text_width(word + " ", size, 700, tracking=-0.015)
-
-    footer = text(290, 300, nuvo["title"], 26, white, 800, tracking=-0.03)
-    footer += text(290 + text_width(nuvo["title"] + "  ", 26, 800, tracking=-0.03), 300, nuvo["kind"], 13, white, 400, extra=' fill-opacity=".8"')
-    pill_x = 290
+    headline = "".join(
+        text(28, ground + 66 + index * 36, line, 32, ink, 800, tracking=-0.035) for index, line in enumerate(nuvo["headline"])
+    )
+    lines = wrap(nuvo["text"], 13, 300)
+    description = "".join(text(28, ground + 136 + index * 18, line, 13, palette["muted"], 400) for index, line in enumerate(lines))
+    pill_x, pills = 360, ""
     for fact in nuvo["facts"]:
         width = text_width(fact, 11, 700) + 20
-        footer += (
-            f'<rect x="{pill_x:.1f}" y="316" width="{width:.1f}" height="24" rx="12" fill="{white}" fill-opacity=".16"/>'
-            + text(pill_x + 10, 332, fact, 11, white, 700)
+        pills += (
+            f'<rect x="{pill_x:.1f}" y="{height - 46}" width="{width:.1f}" height="24" rx="12" fill="{palette["tile"]}"/>'
+            + text(pill_x + 10, height - 30, fact, 11, ink, 700)
         )
         pill_x += width + 6
+    name = text(WIDTH - 28, height - 29, nuvo["title"], 16, ink, 800, anchor="end", tracking=-0.02)
 
-    body = background + rise(cover + song, 0.1) + rise(lyrics, 0.25) + rise(footer, 0.4)
-    extra_css = (
-        ".sing{animation:sing 7s linear infinite}"
-        "@keyframes sing{0%{opacity:0}4%,80%{opacity:1}88%,100%{opacity:0}}"
-        ".progress{transform-box:fill-box;transform-origin:0 50%;animation:progress 7s linear infinite}"
-        "@keyframes progress{from{transform:scaleX(.18)}to{transform:scaleX(.42)}}"
+    body = (
+        sky + floor + covers + cloud
+        + rise(headline, 0.1) + rise(description, 0.2) + rise(pills + name, 0.3)
     )
-    alt = f'{nuvo["title"]}: {nuvo["kind"]}. Synced lyrics light up word by word. {" · ".join(nuvo["facts"])}'
+    extra_css = (
+        # Each cover drops out of the cloud, lands on the shelf, then leaves for the next round
+        ".fall{animation:fall 9s cubic-bezier(.3,.7,.3,1) infinite}"
+        "@keyframes fall{0%{opacity:0;transform:translateY(-190px)}6%{opacity:1}22%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}"
+    )
+    alt = f'{nuvo["title"]}: {" ".join(nuvo["headline"])} {nuvo["text"]} {" · ".join(nuvo["facts"])}'
     return document(WIDTH, height, body, theme, alt, extra_css)
 
 

@@ -355,19 +355,15 @@
   },
   "nuvo": {
     "title": "Nuvo",
-    "kind": "Music player for Linux, Windows and macOS",
+    "headline": [
+      "Your music,",
+      "on your machine."
+    ],
+    "text": "A music player for Linux, Windows and macOS. YouTube, SoundCloud and your own files, with no account and no Nuvo server.",
     "facts": [
       "v0.5.2",
       "24 stars",
       "Free and open source"
-    ],
-    "song": "Already There",
-    "artist": "Josh Woodward",
-    "lyrics": [
-      "But now, where to go from here?",
-      "Cuz I'm already there, I'm already everywhere",
-      "I've got a wife, two kids and a picket fence",
-      "Everything was hazy, now it's making sense"
     ],
     "url": "https://github.com/Ziuziuk-Denys/Nuvo"
   }
