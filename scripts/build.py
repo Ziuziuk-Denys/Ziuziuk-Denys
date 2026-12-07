@@ -381,6 +381,59 @@ def render_nuvo(theme):
     return document(WIDTH, height, body, theme, alt, extra_css)
 
 
+def render_flexolotl(theme):
+    flex = PROFILE["flexolotl"]
+    palette = THEMES[theme]
+    height = 400
+    ink = palette["text"]
+    paper = "#eae6de" if theme == "light" else "#1f1e1c"
+
+    # The window is the profile card: white while only you see it, black once it goes live
+    win_x, win_y, win_w = 520, 40, 270
+    win_h = round(win_w * 751 / 480, 1)
+    window = (
+        f'<clipPath id="win"><rect x="{win_x}" y="{win_y}" width="{win_w}" height="{win_h}" rx="14"/></clipPath>'
+        f'<clipPath id="live"><rect class="wipe" x="{win_x}" y="{win_y}" width="{win_w}" height="{win_h}"/></clipPath>'
+        f'<g filter="url(#shadow)"><rect x="{win_x}" y="{win_y}" width="{win_w}" height="{win_h}" rx="14" fill="#fff"/></g>'
+        f'<g clip-path="url(#win)"><image href="{asset_data("flex-white.jpg")}" x="{win_x}" y="{win_y}" width="{win_w}" height="{win_h}"/>'
+        f'<g clip-path="url(#live)"><image href="{asset_data("flex-black.jpg")}" x="{win_x}" y="{win_y}" width="{win_w}" height="{win_h}"/></g></g>'
+    )
+
+    title = (
+        f'<image href="{asset_data("flex-icon.webp")}" x="28" y="40" width="34" height="34"/>'
+        + text(70, 64, flex["title"], 18, ink, 800, tracking=-0.02)
+    )
+    states = (
+        f'<g class="off">{text(28, 186, flex["states"][0], 32, ink, 800, tracking=-0.035)}</g>'
+        f'<g class="on">{text(28, 186, flex["states"][1], 32, ink, 800, tracking=-0.035)}</g>'
+    )
+    lines = wrap(flex["text"], 13, 400)
+    description = "".join(text(28, 222 + index * 19, line, 13, palette["muted"], 400) for index, line in enumerate(lines))
+    pill_x, pills = 28, ""
+    for fact in flex["facts"]:
+        width = text_width(fact, 11, 700) + 20
+        pills += (
+            f'<rect x="{pill_x:.1f}" y="{height - 50}" width="{width:.1f}" height="24" rx="12" fill="{palette["tile"]}"/>'
+            + text(pill_x + 10, height - 34, fact, 11, ink, 700)
+        )
+        pill_x += width + 6
+
+    body = (
+        f'<rect width="{WIDTH}" height="{height}" fill="{paper}"/>'
+        + rise(window, 0.15, 2) + rise(title, 0.05) + rise(states, 0.1) + rise(description + pills, 0.25)
+    )
+    extra_css = (
+        ".wipe{transform-box:fill-box;transform-origin:50% 0;animation:wipe 8s cubic-bezier(.65,0,.35,1) infinite}"
+        "@keyframes wipe{0%,30%{transform:scaleY(0)}45%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}"
+        # Without motion the card rests on the live state
+        ".on{animation:on 8s ease infinite}.off{opacity:0;animation:off 8s ease infinite}"
+        "@keyframes on{0%,34%{opacity:0}44%,84%{opacity:1}94%,100%{opacity:0}}"
+        "@keyframes off{0%,34%{opacity:1}44%,84%{opacity:0}94%,100%{opacity:1}}"
+    )
+    alt = f'{flex["title"]}: {flex["states"][1]} {flex["text"]} {" · ".join(flex["facts"])}'
+    return document(WIDTH, height, body, theme, alt, extra_css)
+
+
 def link_width(link):
     return 16 + 18 + 9 + text_width(link["label"], 15, 500) + 8 + 14 + 16 + 8
 

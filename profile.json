@@ -366,5 +366,19 @@
       "Free and open source"
     ],
     "url": "https://github.com/Ziuziuk-Denys/Nuvo"
+  },
+  "flexolotl": {
+    "title": "Flexolotl",
+    "states": [
+      "Only you see this.",
+      "Friends see this now."
+    ],
+    "text": "A native app for your Discord status. The window is your profile card: any text, pictures, two buttons and the song that plays. No bot, no token.",
+    "facts": [
+      "v0.2.0",
+      "Rust and GPUI",
+      "Windows · macOS · Linux"
+    ],
+    "url": "https://github.com/Ziuziuk-Denys/Flexolotl"
   }
 }
