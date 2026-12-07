@@ -259,27 +259,6 @@
     ],
     "url": "https://github.com/Ziuziuk-Denys/Flexolotl"
   },
-  "works": {
-    "title": "In the works",
-    "items": [
-      {
-        "kind": "cursors",
-        "title": "Bivo",
-        "text": "An IDE in Rust and GPUI. Instant start, Vim-class input, many cursors.",
-        "code": "let text = Rope::from(source);"
-      },
-      {
-        "kind": "offline",
-        "title": "Lanito",
-        "text": "A messenger that keeps working when the internet is down."
-      },
-      {
-        "kind": "sound",
-        "title": "Zvukpad",
-        "text": "A soundboard that plays into voice chat through your microphone."
-      }
-    ]
-  },
   "bots_label": {
     "title": "Telegram bots",
     "note": "Shipped for my own servers and clients. Each card opens the bot."
@@ -303,7 +282,7 @@
     },
     {
       "id": "checker",
-      "title": "File and link checker",
+      "title": "File checker",
       "text": "60+ antivirus engines, files never stored",
       "handle": "@AnteikuChekniBot",
       "screen": "checker-clean",
@@ -311,12 +290,41 @@
     },
     {
       "id": "kachni",
-      "title": "Music and video downloader",
+      "title": "Music downloader",
       "text": "Search, an in-app player, TikTok and Reels",
       "handle": "@KachniBot",
       "screen": "kachni-home",
       "url": "https://t.me/KachniBot"
     }
   ],
-  "credits": "Sky: <a href=\"https://commons.wikimedia.org/wiki/File:Cumulus_Humilis_Clouds_-_Tennessee,_USA_-_July_7,_2014.jpg\">Lee Ann Ratledge</a>, CC BY 4.0. Paper plane: <a href=\"https://commons.wikimedia.org/wiki/File:Found_paper_planes_I_(3486540637).jpg\">antjeverena</a>, CC BY-SA 2.0."
+  "credits": "Sky: <a href=\"https://commons.wikimedia.org/wiki/File:Cumulus_Humilis_Clouds_-_Tennessee,_USA_-_July_7,_2014.jpg\">Lee Ann Ratledge</a>, CC BY 4.0. Paper plane: <a href=\"https://commons.wikimedia.org/wiki/File:Found_paper_planes_I_(3486540637).jpg\">antjeverena</a>, CC BY-SA 2.0.",
+  "bivo": {
+    "title": "Bivo",
+    "headline": "A million lines, no lag.",
+    "text": "An IDE I am writing in Rust and GPUI: instant start, Vim-class editing, many cursors. Here it scrolls a file of 1,000,001 lines.",
+    "facts": [
+      "In progress",
+      "Rust · GPUI"
+    ],
+    "lines": "1,000,001"
+  },
+  "zvukpad": {
+    "title": "Zvukpad",
+    "headline": "Your sounds, live in the voice chat.",
+    "text": "A soundboard that plays into Discord or a game through your microphone, on hotkeys.",
+    "facts": [
+      "In progress",
+      "Windows"
+    ]
+  },
+  "lanito": {
+    "title": "Lanito",
+    "headline": "Messages that arrive without the internet.",
+    "text": "A messenger for phones and desktops that passes messages device to device when the network is gone.",
+    "facts": [
+      "Research stage",
+      "Rust core"
+    ],
+    "bubble": "Still here?"
+  }
 }

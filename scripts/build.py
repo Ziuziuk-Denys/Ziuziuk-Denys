@@ -443,72 +443,111 @@ def render_label(label, theme):
     return document(WIDTH, 84, "".join(parts), theme, f'{label["title"]}. {label["note"]}', card=False)
 
 
-def render_bot(bot, theme, side):
+def pills(x, y, facts, fill, ink):
+    parts = ""
+    for fact in facts:
+        width = text_width(fact, 11.5, 700) + 22
+        parts += f'<rect x="{x:.1f}" y="{y}" width="{width:.1f}" height="26" rx="13" fill="{fill}"/>' + text(x + 11, y + 17.5, fact, 11.5, ink, 700)
+        x += width + 6
+    return parts
+
+
+def render_bot(bot, theme, index):
     palette = THEMES[theme]
-    height = 96
-    thumb = (
-        f'<clipPath id="thumb"><rect x="18" y="16" width="64" height="64" rx="16"/></clipPath>'
-        f'<image href="{image_data(bot["screen"], theme)}" x="18" y="16" width="64" height="64" '
-        f'preserveAspectRatio="xMidYMin slice" clip-path="url(#thumb)"/>'
-        f'<rect x="18.5" y="16.5" width="63" height="63" rx="15.5" stroke="{palette["line"]}"/>'
+    width, height = 206, 300
+    screen_w = width - 24
+    screen = (
+        f'<clipPath id="screen"><rect x="12" y="12" width="{screen_w}" height="214" rx="16"/></clipPath>'
+        f'<g clip-path="url(#screen)"><g class="scroll" style="animation-delay:{-index * 2.5:.1f}s">'
+        f'<image href="{image_data(bot["screen"], theme)}" x="12" y="12" width="{screen_w}" height="{screen_w * 2.1:.0f}" preserveAspectRatio="xMidYMin slice"/></g></g>'
+        f'<rect x="12.5" y="12.5" width="{screen_w - 1}" height="213" rx="15.5" stroke="{palette["line"]}"/>'
     )
     words = (
-        text(98, 38, bot["title"], 15.5, palette["text"], 700, tracking=-0.015)
-        + text(98, 58, bot["text"], 12.5, palette["muted"])
-        + text(98, 77, bot["handle"], 11.5, palette["faint"], 500)
+        text(14, 252, bot["title"], 14.5, palette["text"], 700, tracking=-0.015)
+        + text(14, 272, bot["handle"], 12, palette["muted"], 500)
     )
-    arrow = icon("ms-north_east", PAIR_WIDTH - 36, 18, 16, palette["faint"])
-    body = rise(thumb, 0.05 + side * 0.06) + rise(words + arrow, 0.1 + side * 0.06)
-    return document(PAIR_WIDTH, height, body, theme, f'{bot["title"]}: {bot["text"]}. {bot["handle"]}', gutter=8, offset=8 if side else 0)
+    css = ".scroll{animation:scroll 12s ease-in-out infinite alternate}@keyframes scroll{0%,20%{transform:none}80%,100%{transform:translateY(-120px)}}"
+    body = rise(screen, 0.05 + index * 0.07, 2) + rise(words, 0.12 + index * 0.07)
+    return document(width, height, body, theme, f'{bot["title"]}: {bot["text"]}. {bot["handle"]}', css, gutter=6, offset=3)
 
 
-def render_works(theme):
+def render_bivo(theme):
+    bivo = PROFILE["bivo"]
+    height = 340
+    white = "#ffffff"
+    shot_w, shot_h = 680, 605
+    # The editor is always dark, so the card is too
+    shot = (
+        f'<clipPath id="editor"><rect x="344" y="30" width="{WIDTH - 344}" height="{height - 30}" rx="14"/></clipPath>'
+        f'<g clip-path="url(#editor)"><g class="lines"><image href="{asset_data("bivo.jpg")}" x="344" y="30" width="{shot_w}" height="{shot_h}"/></g></g>'
+        f'<rect x="344" y="{height - 90}" width="{WIDTH - 344}" height="90" fill="url(#fade)"/>'
+        '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121216" stop-opacity="0"/><stop offset="1" stop-color="#121216"/></linearGradient>'
+    )
+    words = (
+        text(28, 54, bivo["title"], 18, white, 800, tracking=-0.02)
+        + text(28, 134, bivo["lines"], 58, white, 800, tracking=-0.04)
+        + text(28, 162, "lines open in one file", 14, white, 500, extra=' fill-opacity=".7"')
+        + text(28, 214, bivo["headline"], 22, white, 800, tracking=-0.025)
+    )
+    for index, line in enumerate(wrap(bivo["text"], 13, 290)):
+        words += text(28, 240 + index * 18, line, 13, white, 400, extra=' fill-opacity=".72"')
+    words += pills(28, height - 48, bivo["facts"], "#ffffff26", white)
+    body = f'<rect width="{WIDTH}" height="{height}" fill="#121216"/>' + rise(shot, 0.15) + rise(words, 0.05)
+    css = ".lines{animation:lines 14s ease-in-out infinite alternate}@keyframes lines{from{transform:translateY(0)}to{transform:translateY(-100px)}}"
+    alt = f'{bivo["title"]}: {bivo["headline"]} {bivo["text"]}'
+    return document(WIDTH, height, body, theme, alt, css)
+
+
+def render_zvukpad(theme):
     palette = THEMES[theme]
-    works = PROFILE["works"]
+    zv = PROFILE["zvukpad"]
+    height = 380
     ink = palette["text"]
-    parts = [rise(text(28, 52, works["title"], 26, ink, 800, tracking=-0.03), 0.05)]
-    gap = 12
-    tile_w = (WIDTH - 56 - gap * 2) / 3
-    tile_y, tile_h = 74, 206
-    css = []
-    for index, item in enumerate(works["items"]):
-        x = 28 + index * (tile_w + gap)
-        tile = f'<rect x="{x:.1f}" y="{tile_y}" width="{tile_w:.1f}" height="{tile_h}" rx="20" fill="{palette["tile"]}"/>'
-        motif_y = tile_y + 22
-        if item["kind"] == "cursors":
-            # Three carets blink on the same line, the way Bivo edits with many cursors
-            code_x = x + 20
-            tile += text(code_x, motif_y + 44, item["code"], 12.5, ink, 500, "mono")
-            for order, column in enumerate((4, 12, 23)):
-                caret_x = code_x + text_width(item["code"][:column], 12.5, 500, "mono")
-                tile += f'<rect class="caret" style="animation-delay:{order * 0.18:.2f}s" x="{caret_x:.1f}" y="{motif_y + 29}" width="2" height="19" rx="1" fill="{palette["accent"]}"/>'
-        elif item["kind"] == "offline":
-            # Two devices pass a message along a short link with no internet in between
-            left, right, mid = x + 40, x + tile_w - 40, motif_y + 38
-            tile += (
-                f'<line x1="{left}" y1="{mid}" x2="{right:.1f}" y2="{mid}" stroke="{palette["line"]}" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>'
-                f'<rect x="{left - 14}" y="{mid - 22}" width="28" height="44" rx="7" fill="{palette["card"]}" stroke="{ink}" stroke-width="1.5"/>'
-                f'<rect x="{right - 14:.1f}" y="{mid - 22}" width="28" height="44" rx="7" fill="{palette["card"]}" stroke="{ink}" stroke-width="1.5"/>'
-                f'<g class="hop"><rect x="{left + 18}" y="{mid - 9}" width="26" height="18" rx="9" fill="{palette["accent"]}"/></g>'
-                + text((left + right) / 2, mid - 18, "no internet", 11.5, palette["faint"], 600, anchor="middle")
-            )
-            css.append(f".hop{{animation:hop 3.2s cubic-bezier(.65,0,.35,1) infinite}}@keyframes hop{{0%,15%{{transform:none}}75%,100%{{transform:translateX({right - left - 62:.1f}px)}}}}")
-        else:
-            # A soundboard level meter bouncing to the sound
-            bars = 18
-            bar_w = (tile_w - 40 - (bars - 1) * 4) / bars
-            for order in range(bars):
-                bx = x + 20 + order * (bar_w + 4)
-                bh = 14 + (order * 7) % 34
-                tile += f'<rect class="bar" style="animation-delay:{-order * 0.13:.2f}s" x="{bx:.1f}" y="{motif_y + 62 - bh}" width="{bar_w:.1f}" height="{bh}" rx="{bar_w / 2:.1f}" fill="{palette["accent"]}" fill-opacity=".85"/>'
-        tile += text(x + 20, tile_y + 128, item["title"], 20, ink, 800, tracking=-0.025)
-        for line_index, line in enumerate(wrap(item["text"], 13, tile_w - 40)):
-            tile += text(x + 20, tile_y + 152 + line_index * 18, line, 13, palette["muted"])
-        parts.append(rise(tile, 0.12 + index * 0.08))
-    css.append("@keyframes blink{50%{opacity:0}}.caret{animation:blink 1.1s step-end infinite}")
-    css.append(".bar{transform-box:fill-box;transform-origin:50% 100%;animation:bar 1.1s ease-in-out infinite alternate}@keyframes bar{from{transform:scaleY(.35)}}")
-    title = works["title"] + ": " + "; ".join(f'{item["title"]}, {item["text"]}' for item in works["items"])
-    return document(WIDTH, tile_y + tile_h + 26, "".join(parts), theme, title, "".join(css))
+    shot_w = 560
+    shot = (
+        f'<clipPath id="zshot"><rect x="28" y="214" width="{shot_w}" height="350" rx="14"/></clipPath>'
+        f'<g class="glide"><g filter="url(#shadow)"><rect x="28" y="214" width="{shot_w}" height="350" rx="14" fill="{palette["tile"]}"/></g>'
+        f'<image href="{image_data("zvukpad", theme)}" x="28" y="214" width="{shot_w}" height="{shot_w * 388 / 620:.0f}" clip-path="url(#zshot)"/></g>'
+    )
+    words = text(28, 54, zv["title"], 18, ink, 800, tracking=-0.02)
+    for index, line in enumerate(wrap(zv["headline"], 24, PAIR_WIDTH - 56, 800)):
+        words += text(28, 92 + index * 28, line, 24, ink, 800, tracking=-0.03)
+    words += pills(PAIR_WIDTH - 28 - sum(text_width(f, 11.5, 700) + 28 for f in zv["facts"]) + 6, 34, zv["facts"], palette["tile"], ink)
+    lines = wrap(zv["text"], 13, PAIR_WIDTH - 56)
+    words += "".join(text(28, 166 + index * 18, line, 13, palette["muted"]) for index, line in enumerate(lines))
+    body = rise(words, 0.05) + rise(shot, 0.15, 2)
+    css = ".glide{animation:glide 7s ease-in-out infinite alternate}@keyframes glide{to{transform:translateY(-8px)}}"
+    return document(PAIR_WIDTH, height, body, theme, f'{zv["title"]}: {zv["headline"]} {zv["text"]}', css, gutter=8, offset=0)
+
+
+def render_lanito(theme):
+    palette = THEMES[theme]
+    lan = PROFILE["lanito"]
+    height = 380
+    ink = palette["text"]
+    words = text(28, 54, lan["title"], 18, ink, 800, tracking=-0.02)
+    for index, line in enumerate(wrap(lan["headline"], 24, PAIR_WIDTH - 56, 800)):
+        words += text(28, 92 + index * 28, line, 24, ink, 800, tracking=-0.03)
+    words += pills(PAIR_WIDTH - 28 - sum(text_width(f, 11.5, 700) + 28 for f in lan["facts"]) + 6, 34, lan["facts"], palette["tile"], ink)
+    lines = wrap(lan["text"], 13, PAIR_WIDTH - 56)
+    words += "".join(text(28, 166 + index * 18, line, 13, palette["muted"]) for index, line in enumerate(lines))
+
+    # A sent message waits with no signal, then both ticks land once a device nearby carries it
+    bubble_w = text_width(lan["bubble"], 16, 600) + 74
+    bx, by = PAIR_WIDTH - 28 - bubble_w, 268
+    bubble = (
+        f'<rect x="{bx:.1f}" y="{by}" width="{bubble_w:.1f}" height="44" rx="22" fill="{palette["accent"]}"/>'
+        + text(bx + 18, by + 28, lan["bubble"], 16, palette["accentText"], 600)
+        + f'<g class="tick1"><path d="M{bx + bubble_w - 44:.1f} {by + 23}l4 4 8-9" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>'
+        + f'<g class="tick2"><path d="M{bx + bubble_w - 36:.1f} {by + 23}l4 4 8-9" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>'
+        + text(PAIR_WIDTH - 30, by + 66, "No internet · delivered by a device nearby", 12, palette["faint"], 500, anchor="end")
+    )
+    body = rise(words, 0.05) + rise(bubble, 0.25)
+    css = (
+        ".tick1{animation:tick 6s ease infinite}.tick2{animation:tick 6s ease infinite;animation-delay:.35s}"
+        "@keyframes tick{0%,35%{opacity:0}45%,92%{opacity:1}100%{opacity:0}}"
+    )
+    return document(PAIR_WIDTH, height, body, theme, f'{lan["title"]}: {lan["headline"]} {lan["text"]}', css, gutter=8, offset=8)
 
 
 def demo_frames(demo):
@@ -900,13 +939,12 @@ def render_readme():
     nuvo = PROFILE["nuvo"]
     flex = PROFILE["flexolotl"]
     inkey = PROFILE["inkey"]
-    works = PROFILE["works"]
+    bivo = PROFILE["bivo"]
+    zvukpad = PROFILE["zvukpad"]
+    lanito = PROFILE["lanito"]
     label = PROFILE["bots_label"]
     bots = PROFILE["bots"]
-    bot_rows = [
-        "".join(linked(bot["url"], picture(f'bot-{bot["id"]}', f'{bot["title"]}: {bot["text"]}', "49.9%")) for bot in bots[row:row + 2])
-        for row in range(0, len(bots), 2)
-    ]
+    bot_rows = ["".join(linked(bot["url"], picture(f'bot-{bot["id"]}', f'{bot["title"]}: {bot["text"]}', "24.9%")) for bot in bots)]
     working = PROFILE["working"]
 
     blocks = [
@@ -917,7 +955,9 @@ def render_readme():
         linked(nuvo["url"], picture("project-nuvo", f'{nuvo["title"]}: {" ".join(nuvo["headline"])} {nuvo["text"]}')),
         linked(flex["url"], picture("project-flexolotl", f'{flex["title"]}: {flex["text"]}')),
         linked(inkey["url"], picture("project-inkey", f'{inkey["title"]}: {inkey["text"]}')),
-        picture("works", works["title"] + ": " + "; ".join(f'{item["title"]}, {item["text"]}' for item in works["items"])),
+        picture("project-bivo", f'{bivo["title"]}: {bivo["headline"]} {bivo["text"]}'),
+        picture("project-zvukpad", f'{zvukpad["title"]}: {zvukpad["headline"]} {zvukpad["text"]}', "49.9%")
+        + picture("project-lanito", f'{lanito["title"]}: {lanito["headline"]} {lanito["text"]}', "49.9%"),
         picture("bots-label", f'{label["title"]}. {label["note"]}'),
         *bot_rows,
         picture("stack", "Stack: " + ", ".join(label for group in PROFILE["stack"]["groups"] for _, label in group["items"])),
@@ -939,7 +979,9 @@ def main():
             "project-nuvo": render_nuvo(theme),
             "project-flexolotl": render_flexolotl(theme),
             "project-inkey": render_inkey(theme),
-            "works": render_works(theme),
+            "project-bivo": render_bivo(theme),
+            "project-zvukpad": render_zvukpad(theme),
+            "project-lanito": render_lanito(theme),
             "bots-label": render_label(PROFILE["bots_label"], theme),
             "stack": render_stack(theme),
             "activity": render_activity(theme, activity),
@@ -948,7 +990,7 @@ def main():
         for index, link in enumerate(PROFILE["links"]):
             cards[f"link-{index}"] = render_link(link, index, theme)
         for index, bot in enumerate(PROFILE["bots"]):
-            cards[f'bot-{bot["id"]}'] = render_bot(bot, theme, index % 2)
+            cards[f'bot-{bot["id"]}'] = render_bot(bot, theme, index)
         for name, svg in cards.items():
             (OUT / f"{name}-{theme}.svg").write_text(svg)
     (ROOT / "README.md").write_text(render_readme())
