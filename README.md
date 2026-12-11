@@ -6,7 +6,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/now-dark.svg?v=68ed75ea7a"><img src="assets/now-light.svg?v=38901978de" width="100%" alt="Right now: Taking freelance work: Mini Apps, bots, websites and automation; At my day job: a proposal generator with an LLM writing layer and 170 tests; Building Bivo, an IDE in Rust, and Lanito, a messenger that works offline; Daily driver: Fedora Linux"></picture>
 
-<a href="https://github.com/Ziuziuk-Denys/Nuvo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-nuvo-dark.svg?v=3c86ae576c"><img src="assets/project-nuvo-light.svg?v=0d43a782f0" width="100%" alt="Nuvo: Your music, on your machine. A music player for Linux, Windows and macOS. YouTube, SoundCloud and your own files, with no account and no Nuvo server."></picture></a>
+<a href="https://github.com/Ziuziuk-Denys/Nuvo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-nuvo-dark.svg?v=a65f72fdf1"><img src="assets/project-nuvo-light.svg?v=841ec25e9e" width="100%" alt="Nuvo: Your music, on your machine. A music player for Linux, Windows and macOS. YouTube, SoundCloud and your own files, with no account and no Nuvo server."></picture></a>
 
 <a href="https://github.com/Ziuziuk-Denys/Flexolotl"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-flexolotl-dark.svg?v=e40290c471"><img src="assets/project-flexolotl-light.svg?v=7da71cfe75" width="100%" alt="Flexolotl: A native app for your Discord status. The window is your profile card: any text, pictures, two buttons and the song that plays. No bot, no token."></picture></a>
 
@@ -22,7 +22,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=f3ba9bb762"><img src="assets/stack-light.svg?v=acc0bed05a" width="100%" alt="Stack: TypeScript, React, Next.js, Python, FastAPI, aiogram, Node.js, PostgreSQL, Redis, Supabase, Docker, Caddy, Nginx, Cloudflare, Linux, Tauri, Electron, Rust, C, WebRTC, LLM APIs, MCP servers"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg?v=d5c0223321"><img src="assets/activity-light.svg?v=c86f62aa53" width="100%" alt="GitHub activity: contributions in the last year and streaks"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg?v=ab9400342c"><img src="assets/activity-light.svg?v=9f6b5dbacc" width="100%" alt="GitHub activity: contributions in the last year and streaks"></picture>
 
 <a href="mailto:denys.ziuziuk.w@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/working-dark.svg?v=13d6121d9a"><img src="assets/working-light.svg?v=84cc7986d7" width="100%" alt="Working together. Remote, async, in writing. Open to contract, freelance and part-time work. Email denys.ziuziuk.w@gmail.com"></picture></a>
 
