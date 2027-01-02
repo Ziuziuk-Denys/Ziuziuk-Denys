@@ -6,7 +6,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/now-dark.svg?v=68ed75ea7a"><img src="assets/now-light.svg?v=38901978de" width="100%" alt="Right now: Taking freelance work: Mini Apps, bots, websites and automation; At my day job: a proposal generator with an LLM writing layer and 170 tests; Building Bivo, an IDE in Rust, and Lanito, a messenger that works offline; Daily driver: Fedora Linux"></picture>
 
-<a href="https://github.com/Ziuziuk-Denys/Nuvo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-nuvo-dark.svg?v=b2258b0295"><img src="assets/project-nuvo-light.svg?v=b2a62a68d8" width="100%" alt="Nuvo: Your music, on your machine. A music player for Linux, Windows and macOS. YouTube, SoundCloud and your own files, with no account and no Nuvo server."></picture></a>
+<a href="https://github.com/Ziuziuk-Denys/Nuvo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-nuvo-dark.svg?v=9691bd9586"><img src="assets/project-nuvo-light.svg?v=43c32f3a65" width="100%" alt="Nuvo: Your music, on your machine. A music player for Linux, Windows and macOS. YouTube, SoundCloud and your own files, with no account and no Nuvo server."></picture></a>
 
 <a href="https://github.com/Ziuziuk-Denys/Flexolotl"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-flexolotl-dark.svg?v=17b879dc88"><img src="assets/project-flexolotl-light.svg?v=93fcb0c3a0" width="100%" alt="Flexolotl: A native app for your Discord status. The window is your profile card: any text, pictures, two buttons and the song that plays. No bot, no token."></picture></a>
 
